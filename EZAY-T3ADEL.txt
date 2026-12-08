@@ -1,0 +1,48 @@
+EL MASRY - CNC  |  Ezay t3adel el mwk3
+=========================================
+
+Shakl el folder:
+  index.html        -> el saf7a nafsaha (msh lazem tlmasha)
+  css/style.css     -> el alwan wel shakl
+  js/content.js     -> *** kol el bayanat: el arkam, el 3enwan, el sowar, el khadamat, el khamat ***
+  js/main.js        -> el code (matlmasoush)
+  images/           -> el sowar
+  videos/           -> el videohat
+
+Efta7 el filat b ay text editor (Notepad, aw a7san: VS Code balash).
+
+1) Teghayar rakam el WhatsApp aw el telephone
+   - Efta7 js/content.js
+   - whatsapp: "201012345678"     (20 + el rakam men gheir el 0 el awel, men gheir +)
+   - phone: "+20 101 234 5678"
+   - Nafs el kalam lel 3enwan (address_ar / address_en) wel mawa3eed (hours_ar / hours_en)
+   - Ma tms7sh el " " wala el fasla , fe akher el satr.
+
+2) Teghayar sowra mn sowar el shoghl
+   - Asahl 7aga: 7ot sowartak f folder images b nafs el esm (masalan work-1.jpg) w 5aleha tms7 el adima.
+   - Aw 7ot ay esm w ghayaro f js/content.js f el photos.
+   - 3ayz tezawed sowra? Ensa5 satr zay:
+       { file: "images/work-6.jpg", ar: "عمود بقلاووظ", en: "Threaded shaft" },
+   - ar / en dool el kalam elly bayban 3al sowra (mmkn ysebhom fadyeen "").
+   - A7san ab3ad el sowar: 1200 x 900 taqreeban, JPG, a2al men 500 KB.
+
+3) T7ot video
+   - 7ot el video f folder videos (MP4).
+   - F js/content.js: video: "videos/esm-el-video.mp4",
+   - Law 3ayz sowra 2abl ma y2ishtaghal: video_poster: "images/cover.jpg",
+
+4) T7ot sowra kbira fo2 badal el rasma
+   - hero_image: "images/hero.jpg",
+
+5) Tghayar khedma aw tezawed wa7da
+   - F js/content.js f services, kol satr = khedma. Ensa5 satr w ghayar el klam.
+
+6) Law 2akedt el khamat
+   - Ghayar materials_confirmed: false  ->  true
+
+7) Terfa3 el ta3deel 3la Netlify
+   - Edkhol app.netlify.com -> el mwk3 bta3ak -> Deploys
+   - Es7ab el folder kolo (el-masry-cnc) f el mkan elly maktoob "Drag and drop".
+   - Fe sawany el ta3deel hayban.
+
+Law 7aga bazet: erga3 lel nos5a el adima men el zip, aw ab3at el file l Claude.
