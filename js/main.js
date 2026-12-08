@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id);
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const bi=(a,e)=>`<span class="ar">${esc(a)}</span><span class="en">${esc(e)}</span>`;
 const ph=(a,e)=>`<span class="ph">${bi(a,e)}</span>`;
-const S=window.SITE||{};
+const S=window.SITE||(typeof SITE!=='undefined'?SITE:{});
 const WA=(S.whatsapp||'201000000000').replace(/\D/g,'');
 const ico={
  turn:'<path d="M3 13h18M3 21h18" stroke="currentColor" stroke-width="2"/><rect x="4" y="13" width="16" height="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M26 8l4 5h-4z" fill="#ff6418"/>',
@@ -36,7 +36,7 @@ const gi='<svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-widt
 $('gal').innerHTML=(S.photos||[]).map((p,i)=>`<figure class="has"><img src="${esc(p.file)}" alt="${esc(p.en||p.ar||'Part '+(i+1))}" loading="lazy">${p.ar||p.en?`<figcaption>${bi(p.ar||p.en,p.en||p.ar)}</figcaption>`:''}</figure>`).join('');
 $('gal').querySelectorAll('img').forEach((im,i)=>im.addEventListener('error',()=>{const f=im.parentElement;f.className='';f.innerHTML=gi+`<figcaption>${bi('صورة '+(i+1)+' ناقصة','Photo '+(i+1)+' missing')}</figcaption>`;}));
 /* language + quote form */
-const mats=[['حديد','Steel'],['استانلس','Stainless steel'],['ألومنيوم','Aluminium'],['نحاس أصفر / أحمر','Brass / copper'],['بلاستيك هندسي (نايلون، تفلون…)','Engineering plastic (nylon, PTFE…)'],['مش متأكد','Not sure']];
+const mats=[['حديد صلب / سبائكي','Carbon / alloy steel'],['استانلس','Stainless steel'],['ألومنيوم','Aluminium'],['حديد زهر','Cast iron'],['نحاس أصفر / أحمر / برونز','Brass / copper / bronze'],['بلاستيك هندسي (نايلون، تفلون، ديلرين)','Engineering plastic (nylon, PTFE, POM)'],['مش متأكد','Not sure']];
 const dwg=[['أيوه، رسمة','Yes, a drawing'],['عندي عيّنة','I have a sample'],['صورة بس','Photo only'],['لأ','No']];
 const root=document.documentElement;
 const fill=()=>{const l=root.dataset.lang==='en'?1:0;

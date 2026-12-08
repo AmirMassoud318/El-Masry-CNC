@@ -63,16 +63,19 @@ const SITE = {
 
   /* ---------- الخامات (color = لون الدايرة) ----------
      materials_confirmed: خليها true لما تتأكد من القايمة، عشان المربع البرتقالي يختفي */
-  materials_confirmed: false,
+  materials_confirmed: true,
   materials: [
-    { ar: "حديد صلب",               en: "Carbon steel",                   color: "#8a929c" },
-    { ar: "استانلس ستيل",           en: "Stainless steel",                color: "#c9ced6" },
-    { ar: "ألومنيوم",               en: "Aluminium",                      color: "#dfe3e8" },
-    { ar: "نحاس أصفر",              en: "Brass",                          color: "#d9a93a" },
-    { ar: "نحاس أحمر",              en: "Copper",                         color: "#c06a3c" },
-    { ar: "حديد زهر",               en: "Cast iron",                      color: "#5b6068" },
-    { ar: "نايلون وبلاستيك هندسي",   en: "Nylon and engineering plastics", color: "#f2efe6" },
-    { ar: "تفلون",                  en: "PTFE (Teflon)",                  color: "#ffffff" },
+    { ar: "حديد صلب (كربون ستيل)",   en: "Carbon steel",            color: "#8a929c" },
+    { ar: "صلب سبائكي",             en: "Alloy steel",             color: "#6f7885" },
+    { ar: "استانلس ستيل",           en: "Stainless steel",         color: "#c9ced6" },
+    { ar: "حديد زهر",               en: "Cast iron",               color: "#5b6068" },
+    { ar: "ألومنيوم",               en: "Aluminium",               color: "#dfe3e8" },
+    { ar: "نحاس أصفر",              en: "Brass",                   color: "#d9a93a" },
+    { ar: "نحاس أحمر",              en: "Copper",                  color: "#c06a3c" },
+    { ar: "برونز",                  en: "Bronze",                  color: "#a8773a" },
+    { ar: "نايلون",                 en: "Nylon",                   color: "#f2efe6" },
+    { ar: "تفلون",                  en: "PTFE (Teflon)",           color: "#ffffff" },
+    { ar: "بولي أسيتال (ديلرين)",    en: "POM (Delrin)",            color: "#2b2f36" },
   ],
 
   /* ---------- خطوات الطلب ---------- */
