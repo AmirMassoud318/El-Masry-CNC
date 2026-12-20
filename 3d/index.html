@@ -409,12 +409,27 @@ const zs = i => ZMIN + i * DZ;
 function makeLathe(n) {
  const g = new THREE.BufferGeometry(), pos = new Float32Array(n * SEG * 3), idx = [];
  for (let i = 0; i < n - 1; i++) for (let s = 0; s < SEG; s++) { const a = i * SEG + s, b = i * SEG + (s + 1) % SEG, c = a + SEG, d = b + SEG; idx.push(a, c, b, b, c, d); }
- g.setIndex(idx); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); return g;
+ g.setIndex(idx); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * SEG * 3), 3)); return g;
 }
 const COS = [], SIN = []; for (let s = 0; s < SEG; s++) { COS.push(Math.cos(s / SEG * Math.PI * 2)); SIN.push(Math.sin(s / SEG * Math.PI * 2)); }
+// raw bar = dark, dull mill scale; machined = bright, clean (fine feed lines)
+const RAWC = [0.20, 0.21, 0.225], CUTC = [0.80, 0.83, 0.87];
+const NOISE = new Float32Array(4096); { let sd = 11; for (let i = 0; i < 4096; i++) { sd = (sd * 16807) % 2147483647; NOISE[i] = sd / 2147483647; } }
+function colorLathe(g, r, i0, n, faceCut) {
+ const c = g.attributes.color.array; let k = 0, last = -1;
+ for (let i = 0; i < n; i++) if (r[i] > 0.01) last = i;
+ for (let i = 0; i < n; i++) { const ri = r[i];
+  let cutRing = ri > 0.01 ? ri < R0 - 0.01 : (i > last ? faceCut : true);
+  if (i === last && faceCut && ri >= R0 - 0.01) cutRing = false;
+  for (let s = 0; s < SEG; s++) { const nz = NOISE[((i0 + i) * 37 + s * 11) & 4095];
+   if (cutRing) { const f = 0.97 + 0.03 * ((i0 + i) % 3 === 0 ? -1 : 1) + nz * 0.02; c[k++] = CUTC[0] * f; c[k++] = CUTC[1] * f; c[k++] = CUTC[2] * f; }
+   else { const f = 0.8 + nz * 0.4; c[k++] = RAWC[0] * f; c[k++] = RAWC[1] * f; c[k++] = RAWC[2] * f; } } }
+ g.attributes.color.needsUpdate = true;
+}
 function fillLathe(g, r, i0, i1) {
  const p = g.attributes.position.array; let k = 0;
  for (let i = i0; i <= i1; i++) { const z = zs(i), rr = r[i]; for (let s = 0; s < SEG; s++) { p[k++] = z; p[k++] = COS[s] * rr; p[k++] = SIN[s] * rr; } }
+ { let last = -1; for (let i = 0; i < NS; i++) if (r[i] > 0.01) last = i; colorLathe(g, r, 0, NS, last >= 0 && zs(last) < 0.45); }
  g.attributes.position.needsUpdate = true; g.computeVertexNormals(); g.computeBoundingSphere();
 }
 const workGeo = makeLathe(NS); const work = mesh(workGeo, MT.work, spin); part('work', work);
@@ -468,14 +483,21 @@ for (let k = 0; k < 12; k++) {
  const g = new THREE.Group(); s.add(g); part(T.kind === 'drill' ? 'live' : 'tool', g); toolMeshes[n] = g;
  if (T.kind === 'od' || T.kind === 'odf') {
   box(44, 60, 56, MT.cast, g, [-32, 0, 112]);               // holder block
-  box(25, 25, T.re - 117, MT.dark, g, [T.xo + 14, 0, (111 + T.re - 6) / 2]); // shank (ends behind the insert, never past the tip)
-  const sh = new THREE.Shape(); const a = T.kind === 'od' ? 0.5 : 0.28; const L0 = 14;
-  sh.moveTo(0, 0); sh.lineTo(L0 * Math.cos(a), L0 * Math.sin(a)); sh.lineTo(L0 * (Math.cos(a) + 1), L0 * Math.sin(a)); sh.lineTo(L0, 0); sh.closePath();
-  const ig = new THREE.ExtrudeGeometry(sh, { depth: 5, bevelEnabled: false }); ig.rotateY(Math.PI / 2); ig.rotateX(-Math.PI / 2);
-  const ins = mesh(ig, MT.gold, g, [0, 0, 0]);
-  // place so tip sits at (xo, 0, re)
-  ins.rotation.set(0, 0, 0); ins.position.set(T.xo, 2, T.re); ins.rotation.y = Math.PI; ins.rotation.z = 0;
-  box(14, 6, 14, MT.insert, g, [T.xo + 7, 3, T.re - 7]);
+  // insert: small rhombus (CNMG 80deg roughing / VNMG 35deg finishing), lying in the plane of the spindle axis,
+  // nose at the tool tip (xo, 0, re), body going back (away from the chuck and away from the part)
+  const fin = T.kind === 'odf', L0 = fin ? 13 : 11, d2r = Math.PI / 180;
+  const a1 = (fin ? -87 : -85) * d2r, a2 = a1 + (fin ? 35 : 80) * d2r;
+  const e1 = [Math.cos(a1) * L0, Math.sin(a1) * L0], e2 = [Math.cos(a2) * L0, Math.sin(a2) * L0];
+  const sh = new THREE.Shape(); const rn = 0.8;
+  sh.moveTo(e1[0] * rn / L0 * 1.2, e1[1] * rn / L0 * 1.2); sh.lineTo(e1[0], e1[1]); sh.lineTo(e1[0] + e2[0], e1[1] + e2[1]); sh.lineTo(e2[0], e2[1]); sh.lineTo(e2[0] * rn / L0 * 1.2, e2[1] * rn / L0 * 1.2); sh.lineTo(0, 0); sh.closePath();
+  const ig = new THREE.ExtrudeGeometry(sh, { depth: 4.8, bevelEnabled: false }); ig.rotateX(Math.PI / 2); ig.translate(T.xo, 2.4, T.re);
+  mesh(ig, MT.gold, g);
+  const cx = T.xo + (e1[0] + e2[0]) / 2, cz = T.re + (e1[1] + e2[1]) / 2;
+  cylY(2.6, 1.4, MT.insert, g, [cx, 3.1, cz]);                                        // clamp screw in the insert hole
+  // shank: under the insert, its end stays behind the insert nose (never reaches the tip)
+  const zEnd = T.re - 7, xs = T.xo + 3;
+  box(26, 22, zEnd - 111, MT.dark, g, [xs + 13, -9, (111 + zEnd) / 2]);
+  box(22, 6, 10, MT.dark, g, [xs + 11, -5.4, zEnd - 1]);                                // insert seat (under the insert, behind the nose)
  } else if (T.kind === 'part') {
   box(44, 60, 56, MT.cast, g, [-30, 0, 112]);
   box(3, 22, T.re - 103, MT.dark, g, [T.xo + 1.5, 0, (100 + T.re - 3) / 2]);
@@ -526,6 +548,21 @@ box(70, 50, 40, cvD, conv, [HX - 150, HY + 10, 360]);                       // s
   box(16, 16, 260, cvM, conv, [990, -720, 190]); }
 // wheeled chip bin, open top, handle in front
 const BX = HX + 60, BY = -780;
+// open belt on top of the outside conveyor (chips ride on it) + side rails
+const CNRM = [-rsn, rc];
+const BELT_OUT = [];
+{ const mk = (len) => { const m = mat(0xffffff, 0.6, 0.5, { map: beltTex() }); m.map.repeat.set(len / 35.3, 4); BELT_OUT.push(m); return m; };
+  box(150, 4, 260, mk(150), conv, [665, -498, 190]);
+  [57, 323].forEach(z => box(150, 26, 6, cvD, conv, [665, -487, z]));
+  const c0 = [770 + rc * RL / 2 + CNRM[0] * 57, -500 + rsn * RL / 2 + CNRM[1] * 57];
+  box(RL, 4, 260, mk(RL), conv, [c0[0], c0[1], 190], [0, 0, RA]);
+  [57, 323].forEach(z => box(RL, 26, 6, cvD, conv, [c0[0] + CNRM[0] * 13, c0[1] + CNRM[1] * 13, z], [0, 0, RA]));
+  const b0 = [740, -498], b1 = [770 + CNRM[0] * 57, -500 + CNRM[1] * 57], bl = Math.hypot(b1[0] - b0[0], b1[1] - b0[1]);
+  box(bl + 6, 4, 260, mk(bl), conv, [(b0[0] + b1[0]) / 2, (b0[1] + b1[1]) / 2, 190], [0, 0, Math.atan2(b1[1] - b0[1], b1[0] - b0[0])]); }
+// chip path on the outside belt: out from under the machine -> bend -> up the incline -> into the head
+const CPATH = [[560, -495], [740, -495], [770 + CNRM[0] * 60, -500 + CNRM[1] * 60], [770 + rc * RL + CNRM[0] * 60, -500 + rsn * RL + CNRM[1] * 60]];
+const CSEG = []; let CLEN = 0; for (let i = 0; i < CPATH.length - 1; i++) { const l = Math.hypot(CPATH[i + 1][0] - CPATH[i][0], CPATH[i + 1][1] - CPATH[i][1]); CSEG.push([CLEN, l]); CLEN += l; }
+function cpathAt(d, out) { d = Math.max(0, d); for (let i = 0; i < CSEG.length; i++) { const [s0, l] = CSEG[i]; if (d <= s0 + l || i === CSEG.length - 1) { const t = Math.min(1, (d - s0) / l); out.x = CPATH[i][0] + (CPATH[i + 1][0] - CPATH[i][0]) * t; out.y = CPATH[i][1] + (CPATH[i + 1][1] - CPATH[i][1]) * t; return out; } } return out; }
 box(320, 10, 360, cvM, conv, [BX, BY - 175, 190]);
 box(320, 350, 10, cvM, conv, [BX, BY, 15]); box(320, 350, 10, cvM, conv, [BX, BY, 365]);
 box(10, 350, 360, cvM, conv, [BX - 160, BY, 190]); box(10, 300, 360, cvM, conv, [BX + 175, BY - 10, 190], [0, 0, -0.18]);
@@ -539,7 +576,7 @@ cylY(32, 110, MT.dark, tank, [-380, -710, 260]); cylY(42, 70, MT.blue, tank, [-3
 // pump hose: from the pump, hidden up inside the headstock, to the coolant hose base on top
 { const cv = new THREE.CatmullRomCurve3([v3(-380, -575, 260), v3(-385, -520, 170), v3(-330, -300, 70), v3(-260, 100, 70), v3(-212, 200, 75), v3(-210, 222, 75)]); mesh(new THREE.TubeGeometry(cv, 80, 8, 8), MT.black, tank); }
 // articulated coolant hose above the chuck (segmented, bendable), pointing at the tool
-const NOZ = v3(-34, 62, 34);
+const NOZ = v3(-34, 62, 34); let COOL_AIM = null, NOZM = null;
 { const hose = new THREE.Group(); tank.add(hose);
   box(50, 16, 50, MT.dark, hose, [-210, 220, 75]);
   const cv = new THREE.CatmullRomCurve3([v3(-210, 228, 75), v3(-200, 285, 78), v3(-150, 318, 72), v3(-85, 262, 60), v3(-52, 150, 46), NOZ.clone()]);
@@ -547,7 +584,7 @@ const NOZ = v3(-34, 62, 34);
   for (let i = 0; i <= n; i++) { const t = i / n, pnt = cv.getPointAt(t), tg = cv.getTangentAt(t);
     const b = mesh(new THREE.SphereGeometry(7, 14, 10), segM, hose, pnt.toArray()); b.scale.set(1, 0.8, 1); b.quaternion.setFromUnitVectors(v3(0, 1, 0), tg);
     const r = mesh(new THREE.CylinderGeometry(5.5, 7.5, 5, 14), segM, hose, pnt.clone().addScaledVector(tg, 4).toArray()); r.quaternion.setFromUnitVectors(v3(0, 1, 0), tg); }
-  const tg = cv.getTangentAt(1); const nz = mesh(new THREE.CylinderGeometry(3, 6, 14, 14), MT.orange, hose, NOZ.clone().addScaledVector(tg, 6).toArray()); nz.quaternion.setFromUnitVectors(v3(0, -1, 0), tg.clone().negate()); }
+  const tg = cv.getTangentAt(1); const nz = NOZM = mesh(new THREE.CylinderGeometry(3, 6, 14, 14), MT.orange, hose, NOZ.clone().addScaledVector(tg, 6).toArray()); nz.quaternion.setFromUnitVectors(v3(0, -1, 0), tg.clone().negate()); }
 
 // ---- enclosure (world)
 const enc = G('enc');
@@ -593,7 +630,7 @@ cylZ(14, 14, MT.yel, pnl, [110, -240, 40]); cylZ(26, 24, MT.red, pnl, [110, -240
 const coolM = new THREE.MeshStandardMaterial({ color: 0xeaf6ff, emissive: 0x5fb8ff, emissiveIntensity: 0.35, roughness: 0.1, metalness: 0, transparent: true, opacity: 0.85, depthWrite: false });
 const stream = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 5.5, 1, 14, 1, true), coolM); scene.add(stream); stream.visible = false; part('cool', stream);
 const chipG = (() => { const cv = new (class extends THREE.Curve { getPoint(t, o = new THREE.Vector3()) { const a = t * Math.PI * 3.2; return o.set(Math.cos(a) * 2.5, Math.sin(a) * 2.5, t * 6 - 3); } })(); return new THREE.TubeGeometry(cv, 18, 0.6, 4, false); })();
-const chipM = mat(0x6d7480, 0.95, 0.25); const NCH = 500, chips = new THREE.InstancedMesh(chipG, chipM, NCH); chips.count = 0; chips.frustumCulled = false; scene.add(chips);
+const chipM = mat(0x8d95a1, 0.9, 0.3); const NCH = 900, chips = new THREE.InstancedMesh(chipG, chipM, NCH); chips.count = 0; chips.frustumCulled = false; scene.add(chips);
 { const N = 1500, pile = new THREE.InstancedMesh(chipG, chipM, N); const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(); let sd = 7; const rn = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
   for (let i = 0; i < N; i++) { const x = (rn() - .5) * 260, z = (rn() - .5) * 300, hmax = 190 * (1 - Math.min(1, (x * x) / 17000 + (z * z) / 30000)); const y = BY - 168 + Math.sqrt(rn()) * Math.max(30, hmax);
     e.set(rn() * 6, rn() * 6, rn() * 6); q.setFromEuler(e); const sc = 2 + rn() * 1.6; m4.compose(v3(BX + x, y, 190 + z), q, v3(sc, sc, sc)); pile.setMatrixAt(i, m4); }
@@ -605,6 +642,9 @@ const pickList = [];
 Object.entries(PARTS).forEach(([k, g]) => g.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.userData.pk = k; pickList.push(o); } }));
 // keep material refs that are animated after clone
 const workMat = work.material;
+workMat.color.setHex(0xffffff); workMat.vertexColors = true; workMat.metalness = 0.8; workMat.roughness = 0.5;
+workMat.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = mix(0.9, 0.16, smoothstep(0.35, 0.7, vColor.g));').replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n metalnessFactor = mix(0.35, 0.95, smoothstep(0.35, 0.7, vColor.g));'); };
+workMat.needsUpdate = true;
 
 // ---------------- info ----------------
 const INFO = {
@@ -619,7 +659,7 @@ const INFO = {
  tail: ['الغوراب الهيدروليك', 'Hydraulic tailstock', 'بيسند القطع الطويلة من الناحية التانية بسنبك دوار عشان ما تترعشش. في البرنامج ده القطعة قصيرة فمش محتاجينه.'],
  bed: ['السرير المايل', 'Slant bed', 'السرير مايل عشان الرايش يقع لتحت بسهولة على السير، والماكينة تبقى أجمد وأسهل في الوصول للظرف.'],
  base: ['قاعدة الماكينة', 'Machine base', 'قاعدة تقيلة بتشيل كل حاجة وبتتظبط بميزان على الأرض.'],
- conv: ['سير الرايش والصندوق', 'Chip conveyor & bin', 'الرايش بيقع على السير اللي تحت الماكينة، يعدي في مجرى واسع من تحتها، وبعدين السير يطلع لفوق ويرمي الرايش من البوز في صندوق الرايش اللي على عجل. الموتور فوق والسير بتاعه جوه الغطا. الصندوق بيتفضى كل شوية، وتحت الرايش بيتجمع شوية مية.'],
+ conv: ['سير الرايش والصندوق', 'Chip conveyor & bin', 'الرايش بيقع على السير اللي تحت الماكينة، يعدي في مجرى واسع من تحتها، وبعدين السير يطلع لفوق ويرمي الرايش من البوز في صندوق الرايش اللي على عجل. لما البرنامج يشتغل السير بيشتغل معاه، وتشوف الرايش ماشي عليه لحد ما يقع في الصندوق. الموتور فوق والسير بتاعه جوه الغطا. الصندوق بيتفضى كل شوية، وتحت الرايش بيتجمع شوية مية.'],
  tank: ['تانك التبريد والطلمبة', 'Coolant tank & pump', 'مية + زيت تبريد (لونه أبيض). الطلمبة بتطلعه في الخرطوم الأسود لخرطوم المية اللي فوق الظرف، ينزل على السلاح، ويرجع مع الرايش للتانك تاني. دايرة مقفولة.'],
  cool: ['مية التبريد', 'Coolant', 'مية + زيت تبريد (لونها أبيض). بتبرد السلاح والقطعة وبتشيل الرايش من مكان القطع، وتنزل على السرير المايل للسير وترجع للتانك. بتشتغل بـ M08 وبتقف بـ M09.'],
  panel: ['لوحة التحكم (الكنترول)', 'Control panel', 'هنا بتكتب البرنامج وتاخد الأوفست وتشغل الماكينة. الشاشة بتوريك مكان السلاح X وZ دلوقتي. زي كنترول GSK 988TA اللي على ماكينتنا.'],
@@ -706,7 +746,7 @@ function partOff() {
  holes.forEach(h => grp.attach(h));
  piece = { g: grp, v: v3(0, 0, 0), w: 2.5, rest: false }; workDirty = true;
 }
-function fillLathe2(g, r, i0) { const p = g.attributes.position.array; let k = 0; for (let i = 0; i < r.length; i++) { const z = zs(i0 + i); for (let s = 0; s < SEG; s++) { p[k++] = z; p[k++] = COS[s] * r[i]; p[k++] = SIN[s] * r[i]; } } g.attributes.position.needsUpdate = true; g.computeVertexNormals(); g.computeBoundingSphere(); }
+function fillLathe2(g, r, i0) { const p = g.attributes.position.array; let k = 0; for (let i = 0; i < r.length; i++) { const z = zs(i0 + i); for (let s = 0; s < SEG; s++) { p[k++] = z; p[k++] = COS[s] * r[i]; p[k++] = SIN[s] * r[i]; } } colorLathe(g, r, i0, r.length, true); g.attributes.position.needsUpdate = true; g.computeVertexNormals(); g.computeBoundingSphere(); }
 
 function emitChips(tipW, n, kind) {
  for (let k = 0; k < n; k++) {
@@ -715,7 +755,18 @@ function emitChips(tipW, n, kind) {
   CH.push({ p: tipW.clone(), v: sp, r: Math.random() * 6, w: (Math.random() - .5) * 20, life: 0, s: 0.5 + Math.random() * 0.5, rest: false });
  }
 }
-function emitDrops(a, b, n) { for (let k = 0; k < n; k++) { if (DR.length >= 900) DR.shift(); const t = Math.random(); DR.push({ p: a.clone().lerp(b, t), v: v3((Math.random() - .5) * 140, -40 - Math.random() * 160, 20 + Math.random() * 140), life: 0, s: 0.4 + Math.random() * 0.6 }); } }
+// the jet keeps one direction (where the nozzle points); it stops where it meets the bar, else runs on
+const NOZD = v3(0, 0, 0), _inv = new THREE.Matrix4(), _l = v3(0, 0, 0);
+function coolHit() {
+ work.updateWorldMatrix(true, false); _inv.copy(work.matrixWorld).invert();
+ if (!COOL_AIM) { COOL_AIM = work.localToWorld(v3(-9, 0, 0)); NOZD.copy(COOL_AIM).sub(NOZ).normalize();
+  NOZM.position.copy(NOZ).addScaledVector(NOZD, 6); NOZM.quaternion.setFromUnitVectors(v3(0, -1, 0), NOZD.clone().negate()); }
+ const q = NOZ.clone();
+ for (let t = 0; t < 320; t += 1) { q.copy(NOZ).addScaledVector(NOZD, t); _l.copy(q).applyMatrix4(_inv);
+  const i = Math.round((_l.x - ZMIN) / DZ); if (i >= 0 && i < NS && Math.hypot(_l.y, _l.z) <= rad[i] + 0.3) return q; }
+ return NOZ.clone().addScaledVector(NOZD, 260);
+}
+function emitDrops(a, b, n) { for (let k = 0; k < n; k++) { if (DR.length >= 900) DR.shift(); const t = Math.random(); DR.push({ p: a.clone().lerp(b, t), v: v3((Math.random() - .5) * 140, -40 - Math.random() * 160, 20 + Math.random() * 140), life: 0, s: 0.25 + Math.random() * 0.4 }); } }
 
 function setLine(i) {
  if (i === S.line) return;
@@ -969,7 +1020,7 @@ const CAMS = {
  cut: [v3(40, 90, 300), v3(-28, 8, 0)],
  tur: [v3(520, 420, 520), v3(60, 120, -120)],
  pan: [v3(1050, 250, 900), v3(780, 130, 300)],
- conv: [v3(2350, 250, 1650), v3(980, -560, 190)],
+ conv: [v3(1500, 1000, 1150), v3(950, -420, 190)],
 };
 let camAnim = null, follow = false;
 function goCam(k) {
@@ -1032,11 +1083,11 @@ function frame(now) {
  const tipW = liveTipWorld();
  stream.visible = S.cool && S.tool <= 4 && !S.end;
  if (stream.visible) {
-  const a = NOZ.clone(), b = tipW.clone();
+  const a = NOZ.clone(), b = coolHit();
   const d = b.clone().sub(a); stream.position.copy(a).addScaledVector(d, 0.5); stream.scale.set(1, d.length(), 1);
   stream.quaternion.setFromUnitVectors(v3(0, 1, 0), d.normalize().negate());
   coolM.opacity = 0.8 + Math.sin(now / 50) * 0.08;
-  if (playing) emitDrops(tipW, tipW.clone().add(v3(0, -4, 10)), Math.ceil(dt * 420));
+  if (playing || jRpm) emitDrops(b, b.clone().add(v3(0, -4, 10)), Math.ceil(dt * 260));
  }
  // chips physics
  const gdt = dt * Math.min(speed, 3);
@@ -1044,9 +1095,12 @@ function frame(now) {
   if (c.bin) { if (c.p.y < BY - 40 + Math.random() * 40) { c.rest = true; c.life = -1e9; } }
   else if (c.p.y < -548 && c.p.z > 40 && c.p.z < 340 && c.p.x < 550) { c.p.y = -548; c.rest = true; }
   else if (c.p.y < -560) { c.p.y = -560; c.rest = true; } });
- beltOff += dt * (playing ? 0.06 : 0); beltM.map.offset.x = -beltOff * 3;
- CH.forEach(c => { if (c.rest && !c.bin && c.p.x < 560) c.p.x += dt * (playing ? 0.06 * 3 * 1060 / 30 : 0); if (c.p.x >= 560 && c.rest && !c.bin) { c.bin = true; c.rest = false; c.p.set(HX + 35 + (Math.random() - .5) * 80, HY - 190, 120 + Math.random() * 140); c.v.set(0, -50, 0); c.s *= 2.2; } });
- for (let i = CH.length - 1; i >= 0; i--) if (CH[i].life > 60) CH.splice(i, 1);
+ const BV = playing ? 45 * Math.min(speed, 3) : 0; beltOff += dt * BV; beltM.map.offset.x = -beltOff / (1060 / 30); BELT_OUT.forEach(m => m.map.offset.x = -beltOff / 35.3);
+ CH.forEach(c => { if (!c.rest || c.bin) return;
+  if (c.cp === undefined) { if (c.p.y > -552) return; c.p.x += dt * BV; if (c.p.x >= 560) { c.cp = 0; c.s *= 4; c.p.z = Math.max(80, Math.min(300, c.p.z)); for (let k = 1; k <= 2 && CH.length < NCH - 50; k++) CH.push({ p: c.p.clone().setZ(80 + Math.random() * 220), v: v3(0, 0, 0), r: Math.random() * 6, w: 0, life: 0, s: c.s * (0.8 + Math.random() * 0.4), rest: true, cp: -k * 18 }); } return; }
+  c.cp += dt * BV; if (c.cp >= CLEN) { c.bin = true; c.rest = false; c.cp = undefined; c.p.set(HX + 35 + (Math.random() - .5) * 80, HY - 190, 120 + Math.random() * 140); c.v.set(0, -50, 0); return; }
+  cpathAt(c.cp, c.p); });
+ for (let i = CH.length - 1; i >= 0; i--) if (CH[i].life > 60 || (CH[i].rest && CH[i].p.y < -555 && CH[i].cp === undefined && CH[i].p.x < 560 && !playing && CH.length > 700)) CH.splice(i, 1);
  chips.count = CH.length; CH.forEach((c, i) => { _e.set(c.r, c.r * 1.3, c.r * .7); _q.setFromEuler(_e); _s.setScalar(c.s); _m.compose(c.p, _q, _s); chips.setMatrixAt(i, _m); }); chips.instanceMatrix.needsUpdate = true;
  DR.forEach(d => { d.v.y -= 900 * gdt; d.p.addScaledVector(d.v, gdt); d.life += gdt; if (d.p.y < -545) { d.p.y = -545; d.v.set(d.v.x * 0.3, 0, d.v.z * 0.3); d.life = Math.max(d.life, 1.6); } }); for (let i = DR.length - 1; i >= 0; i--) if (DR[i].life > 2) DR.splice(i, 1);
  drops.count = DR.length; DR.forEach((d, i) => { _m.makeScale(d.s, d.s, d.s).setPosition(d.p); drops.setMatrixAt(i, _m); }); drops.instanceMatrix.needsUpdate = true;
@@ -1142,7 +1196,7 @@ document.querySelectorAll('[data-j]').forEach(b => {
 resetState(); updDoor(); renderProg(); showLine(0); updPlay();
 camera.position.copy(CAMS.all[0]); controls.target.copy(CAMS.all[1]); document.querySelector('[data-cam=all]').classList.add('on');
 resize(); if (camera.aspect < 1) camera.position.copy(CAMS.all[1].clone().lerp(CAMS.all[0], 1.7)); dro(); requestAnimationFrame(frame);
-window.__S = S; window.__TL = TL; window.__pick = k => pickProg(k); window.__jog = (on) => setJog(on); window.__jstep = (a, d) => jStep(a, d); window.__tl = () => TL; window.__cam = (p, t) => { camAnim = null; follow = false; camera.position.set(...p); controls.target.set(...t); }; window.__dbg = () => ({ r: Array.from(rad.slice(Math.round((-1-ZMIN)/DZ), Math.round((1.2-ZMIN)/DZ))).map(v=>+v.toFixed(2)), h: holes.map(h => [h.position.toArray().map(v=>+v.toFixed(2)), +h.scale.x.toFixed(2)]) }); window.__go = (sp) => { speed = sp; playing = true; }; window.__ff = (sec) => { playing = true; for (let t = 0; t < sec; t += 0.02) tick(0.02); };
+window.__aim = () => { const h = coolHit(); return [NOZ.toArray(), COOL_AIM.toArray(), h.toArray()]; }; window.__ch = () => CH.map(c => [Math.round(c.p.x), Math.round(c.p.y), c.cp === undefined ? -1 : Math.round(c.cp), c.bin ? 1 : 0]); window.__S = S; window.__TL = TL; window.__pick = k => pickProg(k); window.__jog = (on) => setJog(on); window.__jstep = (a, d) => jStep(a, d); window.__tl = () => TL; window.__cam = (p, t) => { camAnim = null; follow = false; camera.position.set(...p); controls.target.set(...t); }; window.__dbg = () => ({ r: Array.from(rad.slice(Math.round((-1-ZMIN)/DZ), Math.round((1.2-ZMIN)/DZ))).map(v=>+v.toFixed(2)), h: holes.map(h => [h.position.toArray().map(v=>+v.toFixed(2)), +h.scale.x.toFixed(2)]) }); window.__go = (sp) => { speed = sp; playing = true; }; window.__ff = (sec) => { playing = true; for (let t = 0; t < sec; t += 0.02) tick(0.02); };
 </script>
 </body>
 </html>
