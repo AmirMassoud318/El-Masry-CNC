@@ -36,6 +36,20 @@ header p{margin:0;color:#d5ddff;font-size:15px}
 #now small{color:var(--or);font-weight:700}
 #now code{display:block;font:700 18px/1.4 "JetBrains Mono",monospace;direction:ltr;text-align:left;margin:2px 0 6px;color:#fff}
 #now div{font-size:15.5px;line-height:1.6}
+#pgs{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line)}
+#pgs .b{flex:1 1 calc(50% - 6px);font-size:14px;min-height:40px;padding:0 8px}
+#pgs .b.jg{flex-basis:100%;background:#1f2b57}#pgs .b.jg.on{background:var(--or)}
+#jog[hidden],#now[hidden],#prog[hidden]{display:none!important}
+#jog{padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+#jog .jh{margin:0;font-size:14px;line-height:1.6;color:var(--mute)}
+.jr{display:flex;gap:6px;align-items:center}.jr span{font-size:13px;color:var(--mute);min-width:52px}.jr .b{flex:1;padding:0 6px;font-size:14px}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);grid-template-areas:". u ." "l . r" ". d .";gap:6px;direction:ltr}
+.pad .b{min-height:54px;font:800 16px "JetBrains Mono",monospace;user-select:none;-webkit-user-select:none;touch-action:none;background:#1b2b63}
+.pad [data-j="X+"]{grid-area:u}.pad [data-j="X-"]{grid-area:d}.pad [data-j="Z-"]{grid-area:l}.pad [data-j="Z+"]{grid-area:r}
+.pad .b:active{background:var(--or)}
+.jm{padding:8px 10px;border-radius:10px;background:#10204a;border:1px solid #2d4a9a;font-size:14.5px;line-height:1.6;min-height:48px}
+.jm.bad{background:#3a0d12;border-color:#e53935}
+@media(max-width:900px){body.jogm #bar{display:none}body.jogm #pgs [data-pg]{display:none}body.jogm #view{height:42vh}body.jogm #jog .jh{display:none}}
 #prog{flex:1;overflow:auto;margin:0;padding:8px 0;list-style:none;direction:ltr;font:500 14px/1.75 "JetBrains Mono",monospace}
 #prog li{padding:0 14px;display:flex;gap:10px;color:#c3cbe6;cursor:pointer}
 #prog li i{font-style:normal;color:#56628c;width:2.2em;text-align:right;flex:none}
@@ -100,6 +114,17 @@ header p{margin:0;color:#d5ddff;font-size:15px}
   </div>
  </div>
  <aside id="side">
+  <div id="pgs"><button class="b on" data-pg="0">1 • G71 وخروم</button><button class="b" data-pg="1">2 • أقواس</button><button class="b" data-pg="2">3 • وش متدرج</button><button class="b" data-pg="3">4 • راس كورة</button><button class="b jg" id="bJog">🕹 حرّك بإيدك</button></div>
+  <div id="jog" hidden>
+   <p class="jh">حرّك السلاح والظرف بنفسك. لو الظرف واقف السلاح مش هيدخل في الخامة، ولو شغال هيقطع.</p>
+   <div class="jr"><span>السلاح</span><button class="b" data-t="1">T01</button><button class="b" data-t="2">T02</button><button class="b" data-t="3">T03</button><button class="b" data-t="4">T04</button></div>
+   <div class="pad"><button class="b" data-j="X+">X+ ⬆</button><button class="b" data-j="Z-">◀ Z−</button><button class="b" data-j="Z+">Z+ ▶</button><button class="b" data-j="X-">X− ⬇</button></div>
+   <div class="jr"><span>السرعة</span><button class="b" data-js="0.05">بطيء</button><button class="b on" data-js="0.4">عادي</button><button class="b" data-js="2">سريع</button></div>
+   <div class="jr"><span>الظرف</span><button class="b" id="jCW">M03 ↻</button><button class="b" id="jCCW">M04 ↺</button><button class="b on" id="jStop">M05 وقف</button></div>
+   <div class="jr"><span>محور C</span><button class="b" id="jCm">C −15°</button><button class="b" id="jCp">C +15°</button></div>
+   <div class="jr"><button class="b" id="jCool">مية التبريد</button><button class="b" id="jHome">ابعد للأمان</button><button class="b" id="jNew">خامة جديدة</button></div>
+   <div class="jm" id="jMsg">اختار سلاح وابدأ.</div>
+  </div>
   <div id="now"><small id="phase">البرنامج</small><code id="nowC">O0001</code><div id="nowX">دوس ▶ تشغيل وشوف الماكينة بتنفذ البرنامج سطر سطر، وهنا هيظهر شرح كل سطر.</div></div>
   <ol id="prog"></ol>
  </aside>
@@ -118,7 +143,7 @@ const DIRX = v3(0, SN, -CS);              // machine X+ (away from spindle, up t
 const NRM = v3(0, CS, SN);                // bed normal
 
 // ---------------- program ----------------
-const P = [
+let P = [
  ['O0001 (EL MASRY DEMO);', 'رقم البرنامج واسمه. كل برنامج جوه الكنترول له رقم.', 'بداية'],
  ['G21 G99 G40 G97;', 'G21 الوحدات بالمللي. G99 التغذية بالمللي في كل لفة. G40 إلغاء تعويض نصف قطر الفص. G97 لفات ثابتة في الدقيقة.', 'بداية'],
  ['T0101 (KHSHN);', 'نادي السلاح اللي في مكان 1 في البرج بأوفست رقم 01. البرج بيلف لحد ما السلاح ده يبقى قصاد الخامة. أول رقمين = مكانه في البرج، آخر رقمين = رقم الأوفست.', 'تخشين'],
@@ -272,7 +297,7 @@ function build() {
  dw(l43 + 8, .6, { end: true });
  return { A, c0: { x: 150 + 32, rr: 75 + 168, C: 0 } };
 }
-const TL = build();
+const TL0 = build(); let TL = TL0; const P0 = P;
 
 // ---------------- renderer / scene ----------------
 const stage = $('view');
@@ -729,10 +754,193 @@ function runAction(a, u, dt) {
 }
 function endAction(a) { if (a.t === 'idx') { S.tool = a.to; S.st = a.to; setStation(a.to); } if (a.t === 'cz') S.ang = S.cBase; }
 
+
+// ---------------- more programs (each makes a different part) ----------------
+const P1 = [
+ ['O0002 (AQWAS);', 'برنامج رقم 2: عمود براس مدوّرة وقوس في الكتف.', 'بداية'],
+ ['G21 G99 G40 G97;', 'مللي، تغذية بالمللي في اللفة، إلغاء تعويض نصف القطر، لفات ثابتة.', 'بداية'],
+ ['T0101 (KHSHN);', 'سلاح التخشين في مكان 1 بأوفست 01.', 'تخشين'],
+ ['M03 S1200;', 'الظرف يلف مع عقارب الساعة (من ناحية الرأس) بـ 1200 لفة.', 'تخشين'],
+ ['M08;', 'مية التبريد.', 'تخشين'],
+ ['G00 X37 Z0;', 'حركة سريعة جنب الوش.', 'تخشين'],
+ ['G01 X-1.6 F0.15;', 'تشطيب الوش لحد بعد المركز شوية.', 'تخشين'],
+ ['G00 Z2;', 'يبعد عن الوش.', 'تخشين'],
+ ['X37;', 'يطلع فوق الخامة (G00 لسه شغالة).', 'تخشين'],
+ ['G90 X32.6 Z-45 F0.25;', 'G90 دورة خراطة: ينزل لقطر 32.6، يقطع لحد Z-45، يطلع، ويرجع لنقطة البداية. كل ده من سطر واحد.', 'تخشين'],
+ ['X30.6 Z-30;', 'نفس الدورة على قطر 30.6 لحد Z-30. الدورة لسه شغالة (modal).', 'تخشين'],
+ ['X27 Z-17;', 'قطر 27 لحد Z-17.', 'تخشين'],
+ ['X24 Z-15;', 'قطر 24 لحد Z-15.', 'تخشين'],
+ ['X21;', 'قطر 21 لحد نفس الـ Z-15.', 'تخشين'],
+ ['G00 X100 Z100;', 'يبعد لمكان الأمان عشان البرج يلف.', 'تشطيب'],
+ ['T0202 (TASHTEEB);', 'سلاح التشطيب في مكان 2.', 'تشطيب'],
+ ['S1600;', 'لفات أعلى للتشطيب.', 'تشطيب'],
+ ['G00 X10 Z2;', 'يقرّب لبداية الراس المدورة.', 'تشطيب'],
+ ['G01 Z0 F0.1;', 'يلمس الوش على قطر 10.', 'تشطيب'],
+ ['G03 X20 Z-5 R5;', 'G03 قوس عكس عقارب الساعة بنصف قطر 5: الراس المدورة من قطر 10 لقطر 20.', 'تشطيب'],
+ ['G01 Z-15;', 'قطر 20 لحد Z-15.', 'تشطيب'],
+ ['G02 X30 Z-20 R5;', 'G02 قوس مع عقارب الساعة بنصف قطر 5: دورة ناعمة في الكتف لحد قطر 30.', 'تشطيب'],
+ ['G01 Z-30;', 'قطر 30 لحد Z-30.', 'تشطيب'],
+ ['X32;', 'كتف لقطر 32.', 'تشطيب'],
+ ['Z-45;', 'قطر 32 لحد Z-45.', 'تشطيب'],
+ ['X37;', 'يطلع برّه.', 'تشطيب'],
+ ['G00 X100 Z100;', 'مكان الأمان.', 'تشطيب'],
+ ['T0404 (KATTAA 3MM);', 'سلاح القطع عرضه 3 مم.', 'قطع'],
+ ['S900;', 'لفات أقل للقطع.', 'قطع'],
+ ['G00 X36 Z-48;', 'طول القطعة 45 + عرض السلاح 3 = Z-48.', 'قطع'],
+ ['G01 X-0.5 F0.06;', 'قطع القطعة من البار. شوفها وهي بتقع!', 'قطع'],
+ ['G00 X36;', 'يطلع برّه.', 'قطع'],
+ ['X100 Z100;', 'مكان الأمان.', 'نهاية'],
+ ['M09;', 'وقف المية.', 'نهاية'],
+ ['M05;', 'وقف الظرف.', 'نهاية'],
+ ['M30;', 'نهاية البرنامج.', 'نهاية'],
+];
+const P2 = [
+ ['O0003 (WESH MOTADARRAG);', 'برنامج رقم 3: قطعة بزِر بارز في النص وخرم.', 'بداية'],
+ ['G21 G99 G40 G97;', 'مللي، تغذية في اللفة، لفات ثابتة.', 'بداية'],
+ ['T0101 (KHSHN);', 'سلاح التخشين.', 'وش'],
+ ['M03 S1200;', 'الظرف يلف مع عقارب الساعة بـ 1200 لفة.', 'وش'],
+ ['M08;', 'مية التبريد.', 'وش'],
+ ['G00 X37 Z3;', 'نقطة بداية دورة الوش.', 'وش'],
+ ['G94 X-1.6 Z0 F0.15;', 'G94 دورة وش: يدخل لـ Z0، يقطع الوش لحد المركز، ويرجع لنقطة البداية.', 'وش'],
+ ['G94 X20 Z-2;', 'نفس الدورة بس بتقف عند قطر 20: كده بيتعمل زِر في النص. أول طبقة لـ Z-2.', 'وش'],
+ ['Z-4;', 'الطبقة التانية لـ Z-4 (الدورة لسه شغالة).', 'وش'],
+ ['Z-6;', 'الطبقة التالتة لـ Z-6: الزِر بقى بارز 6 مم.', 'وش'],
+ ['G00 X37 Z2;', 'نقطة بداية دورة الخراطة.', 'خراطة'],
+ ['G90 X33 Z-45 F0.25;', 'G90 دورة خراطة على قطر 33 لحد Z-45.', 'خراطة'],
+ ['X31 Z-20;', 'قطر 31 لحد Z-20: كتف تاني.', 'خراطة'],
+ ['G00 X100 Z100;', 'مكان الأمان.', 'خرم'],
+ ['M05;', 'وقف الظرف: البنطة الدوارة هي اللي هتلف.', 'خرم'],
+ ['T0303 (BONTA 5 DAWWAR);', 'بنطة 5 مم دوارة.', 'خرم'],
+ ['G98;', 'التغذية بالمللي في الدقيقة لأن القطعة واقفة.', 'خرم'],
+ ['M63;', 'تشغيل السلاح الدوار (في الماكينة اللي بنشرح عليها).', 'خرم'],
+ ['G00 X0 Z5;', 'يقف في المركز قدّام الزِر.', 'خرم'],
+ ['G83 X0 Z-12 R-3 Q3000 F60;', 'خرم بالنقر في النص لعمق 12. كل نقرة 3 مم.', 'خرم'],
+ ['G80;', 'إلغاء دورة التخريم.', 'خرم'],
+ ['M65;', 'وقف السلاح الدوار.', 'خرم'],
+ ['G99 G00 X100 Z100;', 'نرجع للتغذية في اللفة ومكان الأمان.', 'قطع'],
+ ['T0404 (KATTAA 3MM);', 'سلاح القطع.', 'قطع'],
+ ['M03 S900;', 'نشغل الظرف تاني.', 'قطع'],
+ ['G00 X36 Z-48;', 'مكان القطع.', 'قطع'],
+ ['G01 X-0.5 F0.06;', 'قطع القطعة. شوفها وهي بتقع!', 'قطع'],
+ ['G00 X36;', 'يطلع برّه.', 'قطع'],
+ ['X100 Z100;', 'مكان الأمان.', 'نهاية'],
+ ['M09;', 'وقف المية.', 'نهاية'],
+ ['M05;', 'وقف الظرف.', 'نهاية'],
+ ['M30;', 'نهاية البرنامج.', 'نهاية'],
+];
+const P3 = [
+ ['O0004 (RAS KORA);', 'برنامج رقم 4: بنز طرفه نص كورة.', 'بداية'],
+ ['G21 G99 G40 G97;', 'مللي، تغذية في اللفة، لفات ثابتة.', 'بداية'],
+ ['T0101 (KHSHN);', 'سلاح التخشين.', 'تخشين'],
+ ['M03 S1200;', 'الظرف يلف مع عقارب الساعة بـ 1200 لفة.', 'تخشين'],
+ ['M08;', 'مية التبريد.', 'تخشين'],
+ ['G00 X37 Z0;', 'جنب الوش.', 'تخشين'],
+ ['G01 X-1.6 F0.15;', 'تشطيب الوش.', 'تخشين'],
+ ['G00 Z2;', 'يبعد.', 'تخشين'],
+ ['X37;', 'فوق الخامة: نقطة بداية G71.', 'تخشين'],
+ ['G71 U1.5 R0.5;', 'دورة التخشين: 1.5 مم كل مشوار، ويرجع 0.5.', 'تخشين'],
+ ['G71 P20 Q30 U0.4 W0.1 F0.25;', 'الشكل من N20 لـ N30، ويسيب 0.4 على القطر و0.1 على الطول للتشطيب.', 'تخشين'],
+ ['N20 G00 X0;', 'الشكل بيبدأ من المركز.', 'الشكل'],
+ ['G01 Z0 F0.12;', 'يلمس الوش.', 'الشكل'],
+ ['G03 X20 Z-10 R10;', 'نص كورة بنصف قطر 10 (قوس عكس عقارب الساعة).', 'الشكل'],
+ ['G01 Z-20;', 'قطر 20 لحد Z-20.', 'الشكل'],
+ ['X26;', 'كتف لقطر 26.', 'الشكل'],
+ ['X30 Z-22;', 'شطفة 2×45.', 'الشكل'],
+ ['Z-35;', 'قطر 30 لحد Z-35.', 'الشكل'],
+ ['X32;', 'كتف لقطر 32.', 'الشكل'],
+ ['N30 Z-50;', 'آخر الشكل.', 'الشكل'],
+ ['G00 X100 Z100;', 'مكان الأمان.', 'تشطيب'],
+ ['T0202 (TASHTEEB);', 'سلاح التشطيب.', 'تشطيب'],
+ ['S1600;', 'لفات أعلى.', 'تشطيب'],
+ ['G00 X37 Z2;', 'نقطة بداية الدورة.', 'تشطيب'],
+ ['G70 P20 Q30;', 'دورة التشطيب على نفس الشكل. شوف سطور الشكل بتنوّر.', 'تشطيب'],
+ ['G00 X100 Z100;', 'مكان الأمان.', 'تشطيب'],
+ ['T0404 (KATTAA 3MM);', 'سلاح القطع.', 'قطع'],
+ ['S900;', 'لفات أقل.', 'قطع'],
+ ['G00 X36 Z-48;', 'مكان القطع.', 'قطع'],
+ ['G01 X-0.5 F0.06;', 'قطع القطعة. شوفها وهي بتقع!', 'قطع'],
+ ['G00 X36;', 'يطلع برّه.', 'قطع'],
+ ['X100 Z100;', 'مكان الأمان.', 'نهاية'],
+ ['M09;', 'وقف المية.', 'نهاية'],
+ ['M05;', 'وقف الظرف.', 'نهاية'],
+ ['M30;', 'نهاية البرنامج.', 'نهاية'],
+];
+function words(code) { const t = code.replace(/\(.*?\)/g, ' ').replace(/;/g, ' ').toUpperCase(); const W = []; t.replace(/([A-Z])\s*([-+]?\d*\.?\d+)/g, (a, L, v) => W.push([L, +v])); return W; }
+function arcPts(a, b, Rr, ccw) { // a,b {X,Z}; returns points after a
+ const A0 = { z: a.Z, r: a.X / 2 }, B = { z: b.Z, r: b.X / 2 }; const dz = B.z - A0.z, dr = B.r - A0.r, c = Math.hypot(dz, dr) || 1e-9;
+ const h = Math.sqrt(Math.max(0, Rr * Rr - c * c / 4)) * (Rr < 0 ? -1 : 1); const pz = ccw ? -dr : dr, pr = ccw ? dz : -dz;
+ const C = { z: (A0.z + B.z) / 2 + h * pz / c, r: (A0.r + B.r) / 2 + h * pr / c }; const R = Math.hypot(A0.z - C.z, A0.r - C.r);
+ let t0 = Math.atan2(A0.r - C.r, A0.z - C.z), t1 = Math.atan2(B.r - C.r, B.z - C.z); if (ccw && t1 < t0) t1 += 2 * Math.PI; if (!ccw && t1 > t0) t1 -= 2 * Math.PI;
+ const n = Math.max(2, Math.ceil(Math.abs(t1 - t0) * R / 0.6)); const out = [];
+ for (let k = 1; k <= n; k++) { const t = t0 + (t1 - t0) * k / n; out.push({ X: 2 * (C.r + R * Math.sin(t)), Z: C.z + R * Math.cos(t) }); }
+ return out;
+}
+function compile(P) {
+ const A = []; let tool = 12, rpm = 0, g99 = true, F = 0.2, Sv = 0, mode = 0, cyc = null, g71 = { d: 1.5, e: 0.5 }, drill = null;
+ let c = { x: 150 + 32, rr: 75 + 168, C: 0 };
+ const mv = (line, X, Z, C, rapid, f) => {
+  const cur = tipOf(c, tool); const n = { ...centerOf(X ?? cur.X, Z ?? cur.Z, tool), C: C ?? c.C };
+  const d = Math.hypot(n.x - c.x, n.rr - c.rr), dc = Math.abs(n.C - c.C);
+  const v = rapid ? 220 : (g99 ? (f ?? F) * Math.max(rpm, 300) / 60 : (f ?? F) / 60);
+  const dur = Math.max(rapid ? 0.12 : 0.04, d / v, dc / (rapid ? 120 : 60));
+  if (d > 1e-6 || dc > 1e-6) A.push({ t: 'mv', line, a: { ...c }, b: { ...n }, dur, cut: !rapid, tool }); c = n; };
+ const pos = () => tipOf(c, tool);
+ const dw = (line, dur = 0.35, ex = {}) => A.push({ t: 'dw', line, dur, ...ex });
+ const nIdx = {}; P.forEach((p, i) => { const w = words(p[0]).find(x => x[0] === 'N'); if (w) nIdx[w[1]] = i; });
+ // contour lines -> polyline + per-line moves
+ function contour(pI, qI, start) {
+  const segs = []; let m = 0, cur = { ...start }, f = null;
+  for (let j = pI; j <= qI; j++) { const W = words(P[j][0]); const g = k => W.find(x => x[0] === k)?.[1];
+   W.filter(x => x[0] === 'G').forEach(x => { if (x[1] <= 3) m = x[1]; }); if (g('F') !== undefined) f = g('F');
+   const to = { X: g('X') ?? cur.X, Z: g('Z') ?? cur.Z }; if (g('X') === undefined && g('Z') === undefined) continue;
+   const pts = (m === 2 || m === 3) ? arcPts(cur, to, g('R'), m === 3) : [to];
+   segs.push({ line: j, rapid: m === 0, f, pts }); cur = to; }
+  return segs; }
+ for (let i = 0; i < P.length; i++) {
+  const W = words(P[i][0]); const g = k => W.find(x => x[0] === k)?.[1]; const G = W.filter(x => x[0] === 'G').map(x => x[1]), M = W.filter(x => x[0] === 'M').map(x => x[1]);
+  if (g('O') !== undefined) { dw(i, .5); continue; }
+  const ex = {}; let moved = false;
+  if (G.includes(99)) g99 = true; if (G.includes(98)) g99 = false;
+  if (G.includes(80)) { mode = 0; drill = null; }
+  const T = W.find(x => x[0] === 'T'); if (T) { const t = Math.floor(T[1] / 100); A.push({ t: 'idx', line: i, from: tool, to: t, dur: .5 + .12 * (((t - tool) % 12 + 12) % 12) }); tool = t; moved = true; }
+  if (g('S') !== undefined) { Sv = g('S'); if (rpm) { rpm = Sv; ex.rpm = rpm; } }
+  if (g('F') !== undefined) F = g('F');
+  for (const m of M) { if (m === 3 || m === 4) { rpm = Sv; ex.rpm = rpm; } if (m === 5) { rpm = 0; ex.rpm = 0; } if (m === 8) ex.cool = true; if (m === 9) ex.cool = false; if (m === 14) ex.cmode = true; if (m === 15) ex.cmode = false; if (m === 63) ex.live = true; if (m === 65) ex.live = false; if (m === 35) ex.brake = true; if (m === 36) ex.brake = false; if (m === 30) ex.end = true; }
+  if (Object.keys(ex).length || !W.length) dw(i, 'rpm' in ex ? .9 : .4, ex);
+  if (G.includes(71)) { if (g('P') === undefined) { g71 = { d: g('U'), e: g('R') }; if (!Object.keys(ex).length) dw(i, .4); continue; }
+   const pI = nIdx[g('P')], qI = nIdx[g('Q')], U = g('U') || 0, Wa = g('W') || 0, s0 = pos(); const segs = contour(pI, qI, s0);
+   const pts = [{ X: segs[0].pts[0].X, Z: s0.Z }]; segs.forEach(sg => pts.push(...sg.pts));
+   const prof = z => { if (z >= pts[0].Z) return pts[0].X / 2; for (let k = 1; k < pts.length; k++) { const a = pts[k - 1], b = pts[k]; if (z <= a.Z + 1e-9 && z >= b.Z - 1e-9) { if (Math.abs(a.Z - b.Z) < 1e-9) return Math.max(a.X, b.X) / 2; return (a.X + (b.X - a.X) * (z - a.Z) / (b.Z - a.Z)) / 2; } } return 99; };
+   const zEnd = pts[pts.length - 1].Z; const allow = z => prof(z - Wa) + U / 2; const minR = Math.min(...pts.map(q => q.X / 2)) + U / 2;
+   let lv = s0.X / 2 - g71.d;
+   while (lv > minR + 0.05) { mv(i, lv * 2, null, null, true); let ze = s0.Z; while (ze > zEnd + Wa && allow(ze - 0.05) < lv) ze -= 0.05;
+    mv(i, null, ze, null, false); mv(i, (lv + g71.e) * 2, ze + g71.e, null, false); mv(i, null, s0.Z, null, true); lv -= g71.d; }
+   mv(i, pts[0].X + U, s0.Z, null, true); for (let k = 1; k < pts.length; k++) mv(i, pts[k].X + U, pts[k].Z + Wa, null, false);
+   mv(i, s0.X, null, null, true); mv(i, null, s0.Z, null, true); i = qI; continue; }
+  if (G.includes(70)) { const s0 = pos(); dw(i, .4); const segs = contour(nIdx[g('P')], nIdx[g('Q')], s0);
+   segs.forEach(sg => sg.pts.forEach(q => mv(sg.line, q.X, q.Z, null, sg.rapid, sg.f ?? F))); mv(i, s0.X, null, null, true); mv(i, null, s0.Z, null, true); continue; }
+  for (const gg of G) if ([0, 1, 2, 3, 90, 94, 83].includes(gg)) { if (mode !== gg && (gg === 90 || gg === 94)) { const p0 = pos(); cyc = { X0: p0.X, Z0: p0.Z, X: null, Z: null }; } mode = gg; }
+  const X = g('X') ?? (g('U') !== undefined ? pos().X + g('U') : undefined), Z = g('Z') ?? (g('W') !== undefined ? pos().Z + g('W') : undefined), C = g('C');
+  if (X === undefined && Z === undefined && C === undefined) { if (!moved && !Object.keys(ex).length) dw(i, .3); continue; }
+  if (mode === 0 || mode === 1) mv(i, X, Z, C, mode === 0);
+  else if (mode === 2 || mode === 3) arcPts(pos(), { X: X ?? pos().X, Z: Z ?? pos().Z }, g('R'), mode === 3).forEach(q => mv(i, q.X, q.Z, null, false));
+  else if (mode === 90) { cyc.X = X ?? cyc.X; cyc.Z = Z ?? cyc.Z; mv(i, cyc.X, null, null, true); mv(i, null, cyc.Z, null, false); mv(i, cyc.X0, null, null, false); mv(i, null, cyc.Z0, null, true); }
+  else if (mode === 94) { cyc.X = X ?? cyc.X; cyc.Z = Z ?? cyc.Z; mv(i, null, cyc.Z, null, true); mv(i, cyc.X, null, null, false); mv(i, null, cyc.Z0, null, false); mv(i, cyc.X0, null, null, true); }
+  else if (mode === 83) { if (!drill || g('Q') !== undefined) { const p0 = pos(); drill = { z0: p0.Z, zr: p0.Z + (g('R') ?? 0), zb: Z ?? -5, q: (g('Q') ?? 3000) / 1000 }; }
+   if (X !== undefined || C !== undefined) mv(i, X, null, C, true);
+   mv(i, null, drill.zr, null, true); let prev = drill.zr;
+   for (let d = drill.zr - drill.q; ; d -= drill.q) { const dd = Math.max(d, drill.zb); if (prev < drill.zr) mv(i, null, prev + 0.5, null, true); mv(i, null, dd, null, false); mv(i, null, drill.zr, null, true); prev = dd; if (dd <= drill.zb) break; }
+   mv(i, null, drill.z0, null, true); }
+ }
+ return { A, c0: { x: 150 + 32, rr: 75 + 168, C: 0 } };
+}
+const PROGS = [P0, P1, P2, P3]; const TLS = [TL0];
+
 // ---------------- UI ----------------
 const progEl = $('prog');
-progEl.innerHTML = P.map((p, i) => `<li data-i="${i}"><i>${i + 1}</i><span></span></li>`).join('');
-progEl.querySelectorAll('li').forEach((li, i) => { li.querySelector('span').textContent = P[i][0]; li.onclick = () => showLine(i); });
+function renderList() { progEl.innerHTML = P.map((p, i) => `<li data-i="${i}"><i>${i + 1}</i><span></span></li>`).join('');
+ progEl.querySelectorAll('li').forEach((li, i) => { li.querySelector('span').textContent = P[i][0]; li.onclick = () => showLine(i); }); }
+renderList();
 function showLine(i) { $('phase').textContent = 'سطر ' + (i + 1) + ' • ' + P[i][2]; $('nowC').textContent = P[i][0]; $('nowX').textContent = P[i][1]; }
 function renderProg() {
  progEl.querySelectorAll('li').forEach((li, i) => { li.classList.toggle('on', i === S.line); li.classList.toggle('done', S.done.has(i) && i !== S.line); });
@@ -775,7 +983,7 @@ function dro() {
  $('dro').innerHTML = `<span>X</span><em>${X}</em><span>Z</span><em>${Z}</em><span>C</span><em>${C}</em><span>S</span><em>${Math.round(S.rpmV)}</em><span>T</span><em>${T}</em><div class="st"></div>`;
  $('dro').querySelector('.st').textContent = st;
  const x = scrX; x.fillStyle = '#04122b'; x.fillRect(0, 0, 640, 470); x.fillStyle = '#1739b8'; x.fillRect(0, 0, 640, 44);
- x.fillStyle = '#fff'; x.font = 'bold 24px monospace'; x.fillText('AUTO   O0001   ' + T, 16, 30);
+ x.fillStyle = '#fff'; x.font = 'bold 24px monospace'; x.fillText((jogOn ? 'MPG' : 'AUTO') + '   ' + (P[0][0].match(/O\d+/) || ['O0001'])[0] + '   ' + T, 16, 30);
  x.font = 'bold 34px monospace'; x.fillStyle = '#9fe3ff'; x.fillText('X ' + X, 20, 96); x.fillText('Z ' + Z, 20, 140); x.fillText('C ' + C, 20, 184);
  x.font = 'bold 22px monospace'; x.fillStyle = '#ffcf8a'; x.fillText('S ' + Math.round(S.rpmV) + '   F ' + (S.F ? 'CUT' : 'RAPID'), 360, 96);
  x.fillStyle = '#0a2350'; x.fillRect(0, 210, 640, 260);
@@ -848,10 +1056,70 @@ function frame(now) {
  renderer.render(scene, camera); placeLabels();
  requestAnimationFrame(frame);
 }
+
+// ---------------- program choice ----------------
+let jogOn = false;
+function pickProg(k) {
+ if (jogOn) setJog(false);
+ P = PROGS[k]; TL = TLS[k] || (TLS[k] = compile(P)); playing = false; resetState(); renderList(); renderProg(); showLine(0); updPlay();
+ document.querySelectorAll('[data-pg]').forEach(b => b.classList.toggle('on', +b.dataset.pg === k)); goCam('cut');
+}
+document.querySelectorAll('[data-pg]').forEach(b => b.onclick = () => pickProg(+b.dataset.pg));
+// ---------------- manual jog ----------------
+let jSpd = 0.4, jDir = 0, jTimer = null, jRpm = 0, jLast = performance.now();
+const jsay = (t, bad) => { const e = $('jMsg'); e.textContent = t; e.classList.toggle('bad', !!bad); };
+const matR = z => { if (z > 0.62) return 0; const i = Math.round((z - ZMIN) / DZ); return i < 0 ? R0 : rad[Math.min(NS - 1, i)]; };
+function inMat(X, Z) { const r = X / 2; if (Z > 0.62 || r >= matR(Z)) return 0; let dz = 0; while (Z + dz <= 0.62 && matR(Z + dz) > r) dz += 0.05; return Math.min(matR(Z) - r, dz); }
+function setJog(on) {
+ jogOn = on; document.body.classList.toggle('jogm', on); playing = false; updPlay(); $('bJog').classList.toggle('on', on); $('jog').hidden = !on; $('now').hidden = on; $('prog').hidden = on;
+ document.querySelectorAll('#bar .grp')[0].style.display = on ? 'none' : '';
+ if (on) { resetState(); S.end = false; S.tool = 1; S.st = 1; setStation(1); S.c = { ...centerOf(80, 30, 1), C: 0 }; jRpm = 0; S.rpm = S.rpmV = 0; S.cmode = false; jSel(1, true); jSpin(0); goCam('cut'); jsay('السلاح 1 جاهز. اضغط مطوّل على الأسهم عشان تحرّكه. شغّل الظرف M03 وقرّب، وهتشوفه بيقطع.'); }
+ else { S.rpm = S.rpmV = 0; S.cool = false; S.live = false; resetState(); renderProg(); showLine(0); }
+}
+$('bJog').onclick = () => setJog(!jogOn);
+function jSel(t, quiet) { const tp = tipOf(S.c, S.tool); if (!quiet && tp.X < 45 && tp.Z < 15) { jsay('ابعد السلاح الأول عن القطعة (ابعد للأمان) قبل ما البرج يلف، عشان السلاح التاني ما يخبطش.', true); return; }
+ const keep = quiet ? { X: 80, Z: 30 } : tp; S.tool = t; S.st = t; setStation(t); S.c = { ...centerOf(keep.X, keep.Z, t), C: S.c.C }; S.live = false;
+ document.querySelectorAll('[data-t]').forEach(b => b.classList.toggle('on', +b.dataset.t === t));
+ if (!quiet) jsay(['', 'T01 سلاح التخشين.', 'T02 سلاح التشطيب.', 'T03 بنطة دوارة: بتشتغل والظرف واقف، وبتلف هي لوحدها لما تقرّب من الوش.', 'T04 سلاح القطع عرضه 3 مم.'][t]); }
+document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => jSel(+b.dataset.t));
+function jSpin(d) { jRpm = d ? 900 : 0; S.rpm = jRpm; S.cmode = false; S.brake = false; S.spinDir = d;
+ $('jCW').classList.toggle('on', d === 1); $('jCCW').classList.toggle('on', d === -1); $('jStop').classList.toggle('on', !d);
+ if (d) jsay(d === 1 ? 'M03: الظرف بيلف مع عقارب الساعة (لو بصيت من ناحية الرأس).' : 'M04: الظرف بيلف عكس عقارب الساعة.'); else jsay('M05: الظرف وقف.'); }
+$('jCW').onclick = () => jSpin(1); $('jCCW').onclick = () => jSpin(-1); $('jStop').onclick = () => jSpin(0);
+function jC(dg) { if (jRpm) { jsay('وقّف الظرف الأول. محور C بيلف القطعة بزاوية محسوبة والظرف واقف.', true); return; }
+ S.cmode = true; S.cBase = S.cBase ?? 0; S.c.C = (S.c.C || 0) + dg; S.ang = S.cBase + S.c.C * Math.PI / 180; jsay(`محور C: القطعة لفت لزاوية ${((S.c.C % 360) + 360) % 360}°.`); }
+$('jCm').onclick = () => jC(-15); $('jCp').onclick = () => jC(15);
+$('jCool').onclick = () => { S.cool = !S.cool; $('jCool').classList.toggle('on', S.cool); };
+$('jNew').onclick = () => { resetWork(); jsay('ركبنا خامة جديدة.'); };
+$('jHome').onclick = () => { const tp = tipOf(S.c, S.tool); S.c = { ...centerOf(tp.X, Math.max(tp.Z, 30), S.tool), C: S.c.C }; S.c = { ...centerOf(Math.max(tp.X, 80), 30, S.tool), C: S.c.C }; jsay('السلاح بعيد عن القطعة دلوقتي.'); };
+document.querySelectorAll('[data-js]').forEach(b => b.onclick = () => { jSpd = +b.dataset.js; document.querySelectorAll('[data-js]').forEach(x => x.classList.toggle('on', x === b)); });
+function jStep(ax, dir) {
+ const tp = tipOf(S.c, S.tool); const step = jSpd * (ax === 'X' ? 2 : 1); const n = { X: tp.X, Z: tp.Z }; n[ax] += dir * step;
+ if (n.X < -2 || n.X > 260 || n.Z > 260 || n.Z < -90) { jsay('دي آخر حركة المحور (OVER TRAVEL).', true); return false; }
+ if (n.Z < -55 && n.X / 2 < 90) { jsay('وقف! السلاح كده هيخبط في الظرف.', true); return false; }
+ const d = inMat(n.X, n.Z);
+ if (S.tool === 3) { if (d > 0.02 && !(Math.abs(n.X) < 1e-6 || ax === 'Z')) { jsay('البنطة بتدخل في Z بس (لقدّام)، مش بالجنب.', true); return false; }
+  if (d > 0.02) { if (jRpm) { jsay('البنطة الدوارة بتشتغل والظرف واقف (M05).', true); return false; } S.live = true; S.c = { ...centerOf(n.X, n.Z, 3), C: S.c.C }; drillAt(n); if (Math.random() < .5) emitChips(liveTipWorld(), 2, 'drill'); return true; }
+  S.live = false; }
+ else if (d > 0.02) { if (S.rpmV < 50) { jsay('الظرف واقف! السلاح مش هيدخل في الخامة. شغّل M03 الأول.', true); return false; }
+  if (d > 3) { jsay('ده عمق كبير أوي مرة واحدة. خد طبقة أخف.', true); return false; }
+  const sub = Math.max(1, Math.ceil(step / 0.1)); let did = false; for (let k = 1; k <= sub; k++) { const q = { X: tp.X + (n.X - tp.X) * k / sub, Z: tp.Z + (n.Z - tp.Z) * k / sub }; did = cutAt(q, S.tool) || did; }
+  if (did && Math.random() < .6) emitChips(liveTipWorld(), 2, 'od'); if (S.tool === 4 && n.X < 0.4) partOff(); }
+ S.c = { ...centerOf(n.X, n.Z, S.tool), C: S.c.C }; return true;
+}
+document.querySelectorAll('[data-j]').forEach(b => {
+ const ax = b.dataset.j[0], dir = b.dataset.j[1] === '+' ? 1 : -1; const stop = () => { clearInterval(jTimer); jTimer = null; };
+ b.addEventListener('pointerdown', e => { e.preventDefault(); stop(); if (!jStep(ax, dir)) return; jTimer = setInterval(() => { if (!jStep(ax, dir)) stop(); }, 50); });
+ ['pointerup', 'pointerleave', 'pointercancel'].forEach(k => b.addEventListener(k, stop));
+});
+(function jLoop(now) { const dt = Math.min(0.05, (now - jLast) / 1000); jLast = now;
+ if (jogOn) { S.rpmV += (jRpm - S.rpmV) * Math.min(1, dt * 3); if (!S.cmode && (S.spinDir || 0) < 0) S.ang -= 2 * Math.min(5, S.rpmV / 60 * 0.18) * Math.PI * 2 * dt; }
+ requestAnimationFrame(jLoop); })(performance.now());
+
 resetState(); updDoor(); renderProg(); showLine(0); updPlay();
 camera.position.copy(CAMS.all[0]); controls.target.copy(CAMS.all[1]); document.querySelector('[data-cam=all]').classList.add('on');
 resize(); if (camera.aspect < 1) camera.position.copy(CAMS.all[1].clone().lerp(CAMS.all[0], 1.7)); dro(); requestAnimationFrame(frame);
-window.__S = S; window.__TL = TL; window.__cam = (p, t) => { camAnim = null; follow = false; camera.position.set(...p); controls.target.set(...t); }; window.__dbg = () => ({ r: Array.from(rad.slice(Math.round((-1-ZMIN)/DZ), Math.round((1.2-ZMIN)/DZ))).map(v=>+v.toFixed(2)), h: holes.map(h => [h.position.toArray().map(v=>+v.toFixed(2)), +h.scale.x.toFixed(2)]) }); window.__go = (sp) => { speed = sp; playing = true; }; window.__ff = (sec) => { playing = true; for (let t = 0; t < sec; t += 0.02) tick(0.02); };
+window.__S = S; window.__TL = TL; window.__pick = k => pickProg(k); window.__jog = (on) => setJog(on); window.__jstep = (a, d) => jStep(a, d); window.__tl = () => TL; window.__cam = (p, t) => { camAnim = null; follow = false; camera.position.set(...p); controls.target.set(...t); }; window.__dbg = () => ({ r: Array.from(rad.slice(Math.round((-1-ZMIN)/DZ), Math.round((1.2-ZMIN)/DZ))).map(v=>+v.toFixed(2)), h: holes.map(h => [h.position.toArray().map(v=>+v.toFixed(2)), +h.scale.x.toFixed(2)]) }); window.__go = (sp) => { speed = sp; playing = true; }; window.__ff = (sec) => { playing = true; for (let t = 0; t < sec; t += 0.02) tick(0.02); };
 </script>
 </body>
 </html>
