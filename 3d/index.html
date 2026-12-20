@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مخرطة CNC تفاعلية 3D</title>
+<meta name="description" content="مخرطة CNC تفاعلية 3D من EL MASRY CNC: لف الماكينة، دوس على أي جزء، وشوفها بتنفذ برنامج G-code سطر سطر."><meta property="og:title" content="مخرطة CNC تفاعلية 3D - EL MASRY CNC"><meta property="og:description" content="لف الماكينة بإيدك، دوس على أي جزء، وشوفها بتخرط قطعة حقيقية سطر سطر."><meta property="og:type" content="website">
+<style>@font-face{font-family:Cairo;font-weight:400;font-display:swap;src:url(fonts/cairo-arabic-400-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:Cairo;font-weight:400;font-display:swap;src:url(fonts/cairo-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Cairo;font-weight:600;font-display:swap;src:url(fonts/cairo-arabic-600-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:Cairo;font-weight:600;font-display:swap;src:url(fonts/cairo-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Cairo;font-weight:700;font-display:swap;src:url(fonts/cairo-arabic-700-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:Cairo;font-weight:700;font-display:swap;src:url(fonts/cairo-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Cairo;font-weight:800;font-display:swap;src:url(fonts/cairo-arabic-800-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:Cairo;font-weight:800;font-display:swap;src:url(fonts/cairo-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'JetBrains Mono';font-weight:500;font-display:swap;src:url(fonts/jetbrains-mono-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-weight:700;font-display:swap;src:url(fonts/jetbrains-mono-latin-700-normal.woff2) format('woff2')}</style>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--blue:#1739b8;--or:#ff6418;--ink:#eef2ff;--mute:#9aa6c8;--line:#24305a;--card:#111a36}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Cairo,system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+#app{display:grid;grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:auto minmax(0,1fr);height:100vh;height:100dvh}
+header .hm{color:inherit;text-decoration:none}.hml{order:4;color:#fff;font:700 14px Cairo;text-decoration:none;padding:8px 12px;border:1px solid #ffffff66;border-radius:12px;flex:none;margin-inline-start:auto}.fbl+.hml{margin-inline-start:0}.fbl{order:3;margin-inline-start:auto;display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:12px;background:#1877f2;color:#fff;text-decoration:none;box-shadow:0 2px 0 rgba(0,0,0,.25);flex:none}.fbl span{display:flex;flex-direction:column;line-height:1.15}.fbl b{font:800 14px Cairo}.fbl small{font:600 12px Cairo;opacity:.9}@media(max-width:900px){header{flex-wrap:wrap}.fbl{margin-inline-start:0;width:100%;justify-content:center}.hml{margin-inline-start:auto;padding:4px 10px;font-size:13px}}
+header{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:10px 18px;background:var(--blue)}
+header b{font:800 20px/1.1 Cairo;letter-spacing:.5px}
+header b span{color:var(--or)}
+header p{margin:0;color:#d5ddff;font-size:15px}
+#stage{position:relative;overflow:hidden;background:#0d1426}
+#view{position:absolute;inset:0}
+#view canvas{display:block;width:100%;height:100%;touch-action:none}
+#side{display:flex;flex-direction:column;background:var(--card);border-inline-start:1px solid var(--line)}
+#now{padding:14px 16px;border-bottom:1px solid var(--line);min-height:150px}
+#now small{color:var(--or);font-weight:700}
+#now code{display:block;font:700 18px/1.4 "JetBrains Mono",monospace;direction:ltr;text-align:left;margin:2px 0 6px;color:#fff}
+#now div{font-size:15.5px;line-height:1.6}
+#prog{flex:1;overflow:auto;margin:0;padding:8px 0;list-style:none;direction:ltr;font:500 14px/1.75 "JetBrains Mono",monospace}
+#prog li{padding:0 14px;display:flex;gap:10px;color:#c3cbe6;cursor:pointer}
+#prog li i{font-style:normal;color:#56628c;width:2.2em;text-align:right;flex:none}
+#prog li.on{background:var(--or);color:#fff}
+#prog li.on i{color:#ffe1cf}
+#prog li.done{color:#7d88ad}
+#bar{position:absolute;inset-inline:0;bottom:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;background:linear-gradient(transparent,rgba(5,8,18,.92) 40%)}
+.b{min-height:44px;min-width:44px;padding:0 14px;border:1px solid #33407a;border-radius:10px;background:#141d3d;font-weight:700;font-size:15px}
+.b.on{background:var(--or);border-color:var(--or)}
+.b.play{background:var(--or);border-color:var(--or);min-width:96px}
+.grp{display:flex;gap:4px;align-items:center}
+.grp span{color:var(--mute);font-size:13px;margin-inline:4px}
+#dro{position:absolute;top:12px;left:12px;direction:ltr;background:rgba(6,10,24,.85);border:1px solid #2a3668;border-radius:12px;padding:10px 14px;font:700 15px/1.5 "JetBrains Mono",monospace;display:grid;grid-template-columns:auto auto;column-gap:14px}
+#dro em{font-style:normal;color:var(--or)}
+#dro .st{grid-column:1/-1;font:600 12px/1.4 Cairo;color:var(--mute);direction:rtl;text-align:right;margin-top:4px}
+#info{position:absolute;top:12px;right:12px;width:min(340px,calc(100% - 200px));background:rgba(9,14,34,.94);border:1px solid var(--or);border-radius:14px;padding:12px 14px;display:none}
+#info h3{margin:0;font:800 19px/1.3 Cairo}
+#info h4{margin:0 0 6px;font:600 13px/1.3 Cairo;color:var(--or);direction:ltr;text-align:right}
+#info p{margin:0;font-size:15px;line-height:1.65}
+#info button{position:absolute;top:6px;left:6px;width:36px;height:36px;border:0;background:none;font-size:22px;color:var(--mute)}
+#hint{position:absolute;top:14px;right:14px;color:var(--mute);font-size:14px;pointer-events:none}
+.lbl{position:absolute;top:0;left:0;transform:translate(-50%,-100%);white-space:nowrap;padding:3px 10px;border-radius:999px;background:rgba(10,16,40,.86);border:1px solid #3b4a8c;font:700 13px/1.5 Cairo;cursor:pointer;user-select:none}
+.lbl:hover,.lbl.sel{background:var(--or);border-color:var(--or)}
+.lbl::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:10px;background:#7f8fd0}
+#labels{position:absolute;inset:0;pointer-events:none}
+#labels .lbl{pointer-events:auto}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:18px}
+@media(max-width:900px){
+ body{overflow:auto}
+ #app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;height:auto}
+ #view{position:relative;height:56vh}
+ #bar{position:static;background:#0b1020}
+ #dro{font-size:12px;padding:6px 9px;top:8px;left:8px}
+ .b{padding:0 10px;font-size:14px;white-space:nowrap}
+ .grp{flex-wrap:wrap;width:100%}
+ .grp.cams{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .grp.cams span{display:none}
+ #side{border:0;max-height:none}
+ #prog{max-height:320px}
+ header p{display:none}
+ #info{width:calc(100% - 24px);top:auto;bottom:12px}
+ #hint{display:none}
+ .lbl{font-size:12px;padding:2px 7px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+ <header><a class="hm" href="/" target="_top" aria-label="EL MASRY CNC">EL MASRY <span>-</span> CNC</b></a><a class="hml" href="/" target="_top">elmasrycnc.com</a><p>مخرطة CNC من جوه: لف الماكينة بالماوس، دوس على أي جزء، وشغّل البرنامج سطر سطر</p></header>
+ <div id="stage">
+  <div id="view"><div id="load">بيحمّل الماكينة…</div>
+  <div id="labels"></div>
+  <div id="dro"></div>
+  <div id="hint">اسحب للف • اسكرول للزووم • دوس على الأسماء</div>
+  <div id="info"><button id="infoX" aria-label="قفل">×</button><h3 id="infoT"></h3><h4 id="infoE"></h4><p id="infoP"></p></div></div>
+  <div id="bar">
+   <div class="grp"><button class="b play" id="bPlay">▶ تشغيل</button><button class="b" id="bStep" title="السطر اللي بعده">سطر ⏭</button><button class="b" id="bReset" title="من الأول">↺</button></div>
+   <div class="grp"><span>السرعة</span><button class="b" data-sp="1">1x</button><button class="b on" data-sp="3">3x</button><button class="b" data-sp="10">10x</button></div>
+   <div class="grp"><button class="b" id="bDoor">اقفل الباب</button><button class="b on" id="bLbl">الأسماء</button></div>
+   <div class="grp cams"><span>الكاميرا</span><button class="b" data-cam="all">الماكينة</button><button class="b" data-cam="cut">القطع</button><button class="b" data-cam="tur">البرج</button><button class="b" data-cam="pan">اللوحة</button><button class="b" data-cam="conv">سير الرايش</button><button class="b" data-cam="fol">تابع السلاح</button></div>
+  </div>
+ </div>
+ <aside id="side">
+  <div id="now"><small id="phase">البرنامج</small><code id="nowC">O0001</code><div id="nowX">دوس ▶ تشغيل وشوف الماكينة بتنفذ البرنامج سطر سطر، وهنا هيظهر شرح كل سطر.</div></div>
+  <ol id="prog"></ol>
+ </aside>
+</div>
+
+<script type="importmap">{"imports":{"three":"./lib/three/three.module.js","three/addons/controls/OrbitControls.js":"./lib/three/addons/OrbitControls.js","three/addons/environments/RoomEnvironment.js":"./lib/three/addons/RoomEnvironment.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const $ = id => document.getElementById(id);
+const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+const TH = Math.PI / 4, CS = Math.cos(TH), SN = Math.sin(TH);
+const DIRX = v3(0, SN, -CS);              // machine X+ (away from spindle, up the slant)
+const NRM = v3(0, CS, SN);                // bed normal
+
+// ---------------- program ----------------
+const P = [
+ ['O0001 (EL MASRY DEMO);', 'رقم البرنامج واسمه. كل برنامج جوه الكنترول له رقم.', 'بداية'],
+ ['G21 G99 G40 G97;', 'G21 الوحدات بالمللي. G99 التغذية بالمللي في كل لفة. G40 إلغاء تعويض نصف قطر الفص. G97 لفات ثابتة في الدقيقة.', 'بداية'],
+ ['T0101 (KHSHN);', 'نادي السلاح اللي في مكان 1 في البرج بأوفست رقم 01. البرج بيلف لحد ما السلاح ده يبقى قصاد الخامة. أول رقمين = مكانه في البرج، آخر رقمين = رقم الأوفست.', 'تخشين'],
+ ['M03 S1200;', 'تشغيل الظرف مع عقارب الساعة (لو بصيت من ناحية الرأس على الظرف) بسرعة 1200 لفة في الدقيقة.', 'تخشين'],
+ ['M08;', 'تشغيل مية التبريد على مكان القطع.', 'تخشين'],
+ ['G00 X37 Z0;', 'G00 حركة سريعة من غير قطع، لنقطة جنب وش الخامة. قطر الخامة 35 فبنقف على 37 عشان الأمان.', 'تخشين'],
+ ['G01 X-1.6 F0.15;', 'تشطيب الوش: G01 قطع بخط مستقيم. السلاح بيعدي المركز شوية عشان ما يسيبش زِر في النص. F0.15 يعني 0.15 مم في كل لفة.', 'تخشين'],
+ ['G00 Z2;', 'يبعد عن الوش 2 مم بحركة سريعة.', 'تخشين'],
+ ['X37;', 'يطلع فوق قطر الخامة. مش محتاجين نكتب G00 تاني لأنها لسه شغالة لحد ما نغيرها.', 'تخشين'],
+ ['G71 U1.5 R0.5;', 'دورة التخشين: كل مشوار ياخد 1.5 مم من نص القطر، ويرجع 0.5 مم لفوق بعد كل مشوار.', 'تخشين'],
+ ['G71 P20 Q30 U0.4 W0.1 F0.25;', 'شكل القطعة مكتوب من سطر N20 لحد N30. يسيب 0.4 على القطر و0.1 على الطول للتشطيب. شوف الماكينة بتحسب وتعمل كل المشاوير لوحدها.', 'تخشين'],
+ ['N20 G00 X18;', 'بداية شكل القطعة (الكونتور): نازل على قطر 18.', 'الشكل'],
+ ['G01 Z0 F0.12;', 'يلمس وش القطعة. F0.12 تغذية التشطيب.', 'الشكل'],
+ ['X22 Z-2;', 'شطفة 2×45 لحد قطر 22.', 'الشكل'],
+ ['Z-15;', 'قطر 22 بطول لحد Z-15.', 'الشكل'],
+ ['X26;', 'وش (كتف) طالع لحد قطر 26.', 'الشكل'],
+ ['X30 Z-17;', 'شطفة 2×45 لحد قطر 30.', 'الشكل'],
+ ['Z-30;', 'قطر 30 لحد Z-30.', 'الشكل'],
+ ['X32;', 'كتف لحد قطر 32.', 'الشكل'],
+ ['N30 Z-50;', 'آخر سطر في الشكل: قطر 32 لحد Z-50.', 'الشكل'],
+ ['G00 X100 Z100;', 'يبعد لمكان أمان عشان البرج يلف ويغير السلاح من غير ما يخبط في القطعة أو الظرف.', 'تشطيب'],
+ ['T0202 (TASHTEEB);', 'سلاح التشطيب في مكان 2، بفص مدبب عشان يطلّع سطح ناعم.', 'تشطيب'],
+ ['S1600;', 'نعلّي اللفات لـ 1600 للتشطيب.', 'تشطيب'],
+ ['G00 X37 Z2;', 'يقرب لنقطة بداية الدورة.', 'تشطيب'],
+ ['G70 P20 Q30;', 'دورة التشطيب: يمشي على الشكل من N20 لحد N30 مرة واحدة بالمقاس النهائي. شوف السطور بتنور واحد واحد.', 'تشطيب'],
+ ['G00 X100 Z100;', 'يبعد لمكان الأمان.', 'تشطيب'],
+ ['M05;', 'وقف لف الظرف.', 'تخريم'],
+ ['T0303 (BONTA 5 DAWWAR);', 'سلاح دوار: بنطة 5 مم هي اللي بتلف والقطعة واقفة.', 'تخريم'],
+ ['M14;', 'تشغيل محور C: الظرف بقى بيتحرك بزاوية محسوبة بدل اللف الحر. الكود ده بيختلف من ماكينة للتانية، شوف كتالوج ماكينتك.', 'تخريم'],
+ ['G28 H0;', 'يرجّع محور C لصفره عشان نبدأ الزوايا من 0.', 'تخريم'],
+ ['G98;', 'التغذية بقت بالمللي في الدقيقة، لأن القطعة واقفة والبنطة هي اللي بتلف.', 'تخريم'],
+ ['M63;', 'تشغيل السلاح الدوار. في الماكينة اللي بنشرح عليها M63 اتجاه وM64 الاتجاه التاني.', 'تخريم'],
+ ['G00 X12 Z5 C0;', 'يقف فوق أول خرم: الخروم على دايرة قطرها 12، والزاوية 0.', 'تخريم'],
+ ['G83 X12 C0 Z-8 R-3 Q3000 F60 M35;', 'دورة التخريم بالنقر لعمق 8. R-3 يعني يبدأ التغذية من Z2. Q3000 كل نقرة 3 مم (بالميكرون). M35 فرامل الظرف تمسك عشان البنطة ما تحركش القطعة، وبتتكتب مرة واحدة بس.', 'تخريم'],
+ ['C90;', 'يلف القطعة 90 درجة ويعمل الخرم التاني بنفس الدورة.', 'تخريم'],
+ ['C180;', 'الخرم التالت على زاوية 180.', 'تخريم'],
+ ['C270;', 'الخرم الرابع على زاوية 270.', 'تخريم'],
+ ['G80;', 'إلغاء دورة التخريم.', 'تخريم'],
+ ['M65;', 'وقف السلاح الدوار.', 'تخريم'],
+ ['M36;', 'فك فرامل الظرف عشان يقدر يلف تاني.', 'تخريم'],
+ ['M15;', 'إلغاء محور C والرجوع للف العادي.', 'تخريم'],
+ ['G99 G00 X100 Z100;', 'نرجع للتغذية في اللفة ونبعد لمكان الأمان.', 'قطع'],
+ ['T0404 (KATTAA 3MM);', 'سلاح القطع (عرضه 3 مم) عشان نفصل القطعة عن البار.', 'قطع'],
+ ['M03 S900;', 'نشغل الظرف تاني بلفات أقل للقطع.', 'قطع'],
+ ['G00 X36 Z-48;', 'يقف عند مكان القطع. طول القطعة 45 + عرض السلاح 3 = Z-48.', 'قطع'],
+ ['G01 X-0.5 F0.06;', 'قطع القطعة من البار. التغذية صغيرة لأن سلاح القطع رفيع. شوف القطعة وهي بتقع!', 'قطع'],
+ ['G00 X36;', 'يطلع لبرة.', 'قطع'],
+ ['X100 Z100;', 'يرجع لمكان الأمان.', 'نهاية'],
+ ['M09;', 'وقف مية التبريد.', 'نهاية'],
+ ['M05;', 'وقف الظرف.', 'نهاية'],
+ ['M30;', 'نهاية البرنامج والرجوع لأوله. القطعة جاهزة.', 'نهاية'],
+];
+const L = s => P.findIndex(p => p[0].startsWith(s));
+const CONTOUR = [[18, 2], [18, 0], [22, -2], [22, -15], [26, -15], [30, -17], [30, -30], [32, -30], [32, -50]]; // X dia, Z
+const CLINE = [11, 12, 13, 14, 15, 16, 17, 18, 19];   // program line of each contour point (first = rapid X18)
+
+// ---------------- tools ----------------
+// xo: tip x offset from turret centre (toward chuck = negative), re: tip reach along -DIRX from centre
+const TOOLS = {
+ 1: { name: 'سلاح تخشين CNMG', xo: -32, re: 168, kind: 'od' },
+ 2: { name: 'سلاح تشطيب VNMG', xo: -32, re: 168, kind: 'odf' },
+ 3: { name: 'بنطة 5 مم دوارة', xo: -98, re: 120, kind: 'drill' },
+ 4: { name: 'سلاح قطع 3 مم', xo: -30, re: 175, kind: 'part' },
+};
+const tl = n => TOOLS[n] || { xo: -32, re: 168 };
+const centerOf = (X, Z, t) => ({ x: Z - tl(t).xo, rr: X / 2 + tl(t).re });
+const tipOf = (c, t) => ({ Z: c.x + tl(t).xo, X: 2 * (c.rr - tl(t).re) });
+
+// ---------------- timeline builder ----------------
+function build() {
+ const A = []; let tool = 12, rpm = 0, g99 = true, F = 0.2;
+ let c = { x: 150 + 32, rr: 75 + 168, C: 0 };
+ const mv = (line, X, Z, C, rapid, f) => {
+  const cur = tipOf(c, tool);
+  const n = { ...centerOf(X ?? cur.X, Z ?? cur.Z, tool), C: C ?? c.C };
+  const d = Math.hypot(n.x - c.x, n.rr - c.rr), dc = Math.abs(n.C - c.C);
+  let v = rapid ? 220 : (g99 ? (f ?? F) * Math.max(rpm, 300) / 60 : (f ?? F) / 60);
+  const dur = Math.max(rapid ? 0.12 : 0.05, d / v, dc / (rapid ? 120 : 60));
+  if (d > 1e-6 || dc > 1e-6) A.push({ t: 'mv', line, a: { ...c }, b: { ...n }, dur, cut: !rapid, tool });
+  c = n;
+ };
+ const dw = (line, dur = 0.35, ex = {}) => A.push({ t: 'dw', line, dur, ...ex });
+ const at = (pre) => L(pre);
+ // line by line
+ dw(0, .5); dw(1, .5);
+ A.push({ t: 'idx', line: 2, from: tool, to: 1, dur: .5 + .12 * 11 }); tool = 1; dw(2, .2, { T: 1 });
+ rpm = 1200; dw(3, .9, { rpm: 1200 });
+ dw(4, .4, { cool: true });
+ mv(5, 37, 0, null, true);
+ F = 0.15; mv(6, -1.6, null, null, false, 0.15);
+ mv(7, null, 2, null, true); mv(8, 37, null, null, true);
+ dw(9, .5);
+ // G71
+ const prof = z => { // radius of contour at z (for z<=2)
+  for (let i = 1; i < CONTOUR.length; i++) { const [x0, z0] = CONTOUR[i - 1], [x1, z1] = CONTOUR[i];
+   if (z <= z0 + 1e-9 && z >= z1 - 1e-9) { if (Math.abs(z0 - z1) < 1e-9) return Math.max(x0, x1) / 2; return (x0 + (x1 - x0) * (z - z0) / (z1 - z0)) / 2; } }
+  return 16; };
+  const allow = z => prof(z - 0.1) + 0.2;
+ F = 0.25; let lv = 18.5 - 1.5; const l71 = 10;
+ while (lv > 9.2 + 0.05) {
+  mv(l71, lv * 2, null, null, true);
+  let ze = 2; while (ze > -50 && allow(ze - 0.05) < lv) ze -= 0.05;
+  mv(l71, null, ze, null, false, 0.25);
+  mv(l71, (lv + 0.5) * 2, ze + 0.5, null, false, 0.25);
+  mv(l71, null, 2, null, true);
+  lv -= 1.5;
+ }
+ // semi finish along offset contour
+ mv(l71, CONTOUR[0][0] + 0.4, 2, null, true);
+ for (let i = 1; i < CONTOUR.length; i++) mv(l71, CONTOUR[i][0] + 0.4, CONTOUR[i][1] + 0.1, null, false, 0.25);
+ mv(l71, 37, null, null, true); mv(l71, null, 2, null, true);
+ mv(at('G00 X100 Z100'), 100, 100, null, true);
+ const l21 = at('T0202');
+ A.push({ t: 'idx', line: l21, from: 1, to: 2, dur: .5 + .12 }); tool = 2;
+ rpm = 1600; dw(l21 + 1, .5, { rpm: 1600 });
+ mv(l21 + 2, 37, 2, null, true);
+ const l70 = at('G70'); dw(l70, .4);
+ mv(CLINE[0], CONTOUR[0][0], CONTOUR[0][1], null, true);
+ for (let i = 1; i < CONTOUR.length; i++) mv(CLINE[i], CONTOUR[i][0], CONTOUR[i][1], null, false, 0.12);
+ mv(l70, 37, null, null, true); mv(l70, null, 2, null, true);
+ mv(l70 + 1, 100, 100, null, true);
+ rpm = 0; dw(l70 + 2, .9, { rpm: 0 });
+ const l27 = at('T0303');
+ A.push({ t: 'idx', line: l27, from: 2, to: 3, dur: .5 + .12 }); tool = 3;
+ dw(l27 + 1, .5, { cmode: true });
+ A.push({ t: 'cz', line: l27 + 2, dur: 1.4 }); c.C = 0;
+ g99 = false; dw(l27 + 3, .3);
+ dw(l27 + 4, .6, { live: true });
+ mv(l27 + 5, 12, 5, 0, true);
+ const l83 = at('G83');
+ [0, 90, 180, 270].forEach((ang, k) => {
+  const ln = l83 + k;
+  if (k) mv(ln, null, null, ang, true);
+  if (!k) dw(ln, .4, { brake: true });
+  mv(ln, null, 2, null, true);
+  let prev = 2;
+  for (const d of [-1, -4, -7, -8]) { if (prev < 2) mv(ln, null, prev + 0.5, null, true); mv(ln, null, d, null, false, 60); mv(ln, null, 2, null, true); prev = d; }
+  mv(ln, null, 5, null, true);
+ });
+ dw(l83 + 4, .3); dw(l83 + 5, .5, { live: false }); dw(l83 + 6, .5, { brake: false }); dw(l83 + 7, .4, { cmode: false });
+ g99 = true; mv(l83 + 8, 100, 100, null, true);
+ const l43 = at('T0404');
+ A.push({ t: 'idx', line: l43, from: 3, to: 4, dur: .5 + .12 }); tool = 4;
+ rpm = 900; dw(l43 + 1, .9, { rpm: 900 });
+ mv(l43 + 2, 36, -48, null, true);
+ mv(l43 + 3, -0.5, null, null, false, 0.06);
+ mv(l43 + 4, 36, null, null, true);
+ mv(l43 + 5, 100, 100, null, true);
+ dw(l43 + 6, .4, { cool: false });
+ rpm = 0; dw(l43 + 7, .9, { rpm: 0 });
+ dw(l43 + 8, .6, { end: true });
+ return { A, c0: { x: 150 + 32, rr: 75 + 168, C: 0 } };
+}
+const TL = build();
+
+// ---------------- renderer / scene ----------------
+const stage = $('view');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+stage.prepend(renderer.domElement); $('load').remove();
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x0d1426);
+const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.7;
+const camera = new THREE.PerspectiveCamera(36, 1, 5, 20000);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = 0.08; controls.minDistance = 120; controls.maxDistance = 5000;
+controls.maxPolarAngle = Math.PI * 0.53;
+const sun = new THREE.DirectionalLight(0xffffff, 2.4); sun.position.set(600, 1600, 1200); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -1300, right: 1300, top: 1300, bottom: -1300, near: 100, far: 5000 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 1.5;
+scene.add(sun); scene.add(new THREE.HemisphereLight(0xcfd8ff, 0x1a1f2e, 0.6));
+const inner = new THREE.PointLight(0xfff2e0, 1.4, 0, 0); inner.position.set(0, 420, 120); scene.add(inner);
+
+const mat = (c, m = 0.2, r = 0.55, o = {}) => new THREE.MeshStandardMaterial({ color: c, metalness: m, roughness: r, ...o });
+const MT = {
+ paint: mat(0xe9ecf2, 0.1, 0.45), blue: mat(0x1739b8, 0.15, 0.4), dark: mat(0x2b303a, 0.35, 0.5), steel: mat(0xc7ccd4, 0.9, 0.28),
+ cast: mat(0x5c6677, 0.4, 0.55), black: mat(0x111318, 0.3, 0.6), orange: mat(0xff6418, 0.2, 0.45), red: mat(0xd2231e, 0.25, 0.4),
+ rail: mat(0x9aa3b0, 0.95, 0.22), gold: mat(0xd4a437, 0.85, 0.3), insert: mat(0x2a2a30, 0.6, 0.35), work: mat(0xb9c0c9, 0.95, 0.24),
+ glass: mat(0x9fc4ff, 0.1, 0.05, { transparent: true, opacity: 0.18, depthWrite: false }), hole: mat(0x050505, 0, 1),
+ green: mat(0x1fb35a, 0.2, 0.4), yel: mat(0xf2c218, 0.2, 0.45),
+};
+function mesh(geo, m, parent, pos = [0, 0, 0], rot) { const o = new THREE.Mesh(geo, m); o.position.set(...pos); if (rot) o.rotation.set(...rot); o.castShadow = o.receiveShadow = true; parent.add(o); return o; }
+const box = (w, h, d, m, p, pos, rot) => mesh(new THREE.BoxGeometry(w, h, d), m, p, pos, rot);
+// cylinder along world/local X
+const cylX = (r1, r2, len, m, p, x0, pos = [0, 0], seg = 40) => { const g = new THREE.CylinderGeometry(r2, r1, len, seg); g.rotateZ(Math.PI / 2); return mesh(g, m, p, [x0 + len / 2, pos[0], pos[1]]); };
+const cylY = (r, len, m, p, pos, seg = 32) => mesh(new THREE.CylinderGeometry(r, r, len, seg), m, p, pos);
+const cylZ = (r, len, m, p, pos, seg = 32) => { const g = new THREE.CylinderGeometry(r, r, len, seg); g.rotateX(Math.PI / 2); return mesh(g, m, p, pos); };
+
+// groups for picking
+const PARTS = {};
+function part(key, g) { PARTS[key] = g; g.userData.key = key; return g; }
+const G = n => { const g = new THREE.Group(); scene.add(g); return part(n, g); };
+
+// slant frame: local x = Z, local y = bed normal, local z = -X direction
+const slant = new THREE.Group(); slant.rotation.x = TH; scene.add(slant);
+const SG = n => { const g = new THREE.Group(); slant.add(g); return part(n, g); };
+
+// ---- floor
+const floor = mesh(new THREE.PlaneGeometry(8000, 8000), mat(0x161d31, 0, 0.9), scene, [0, -1000, 0], [-Math.PI / 2, 0, 0]); floor.castShadow = false;
+
+// ---- base + bed
+const bed = SG('bed');
+box(900, 160, 575, MT.cast, bed, [-10, -410, 12]);
+// rails for Z (turret side) and tailstock rails
+[-260, -125].forEach(z => box(880, 22, 30, MT.rail, bed, [-10, -319, z]));
+[120, 230].forEach(z => box(560, 22, 30, MT.rail, bed, [140, -319, z]));
+const base = G('base');
+box(1180, 380, 760, MT.paint, base, [0, -810, -30]);
+box(1182, 50, 762, MT.blue, base, [0, -640, -30]);
+
+// ---- headstock (world aligned)
+const head = G('head');
+box(300, 500, 420, MT.paint, head, [-320, -40, -30]);
+box(304, 42, 424, MT.blue, head, [-320, 192, -30]);
+cylX(120, 120, 20, MT.cast, head, -175, [0, 0]);
+// spindle brake disc + caliper
+const brake = G('brake');
+const caliper = box(36, 70, 60, MT.red, brake, [-152, 132, 0]);
+box(40, 30, 90, MT.red, brake, [-152, 175, 0]);
+// spindle motor & belt (left end)
+const motor = G('motor');
+cylX(85, 85, 300, MT.dark, motor, -490, [-330, 110]); cylX(60, 60, 30, MT.steel, motor, -520, [-330, 110]);
+box(120, 60, 120, MT.dark, motor, [-340, -250, 110]);
+
+// ---- rotating spindle group (world)
+const spin = new THREE.Group(); scene.add(spin); part('chuck', spin);
+cylX(110, 110, 14, MT.steel, spin, -165, [0, 0]);      // brake disc
+cylX(92, 92, 30, MT.cast, spin, -165, [0, 0]);
+cylX(82, 82, 60, MT.dark, spin, -135, [0, 0]);         // chuck body
+cylX(82, 70, 6, MT.dark, spin, -75, [0, 0]);
+for (let i = 0; i < 3; i++) {
+ const j = new THREE.Group(); j.rotation.x = i * Math.PI * 2 / 3; spin.add(j);
+ box(17, 28, 30, MT.steel, j, [-80, 60, 0]); // master
+ box(17, 42, 26, MT.orange, j, [-66, 39, 0]); // top jaw
+ for (let s = 0; s < 4; s++) box(18, 2, 27, MT.dark, j, [-66, 21 + s * 3, 0]);
+ cylX(4, 4, 4, MT.black, j, -58, [50, 0], 12); cylX(4, 4, 4, MT.black, j, -58, [32, 0], 12);
+}
+cylX(70, 70, 70, MT.dark, spin, -585, [0, 0]);   // rotary hydraulic cylinder at the back
+cylX(78, 78, 30, MT.steel, spin, -505, [0, 0]); // pulley
+for (let i = 0; i < 6; i++) { const b = new THREE.Group(); b.rotation.x = i * Math.PI / 3; spin.add(b); box(31, 8, 8, MT.dark, b, [-485, 70, 0]); }
+// belt
+{ const pts = []; const c1 = v3(-485, 0, 0), c2 = v3(-485, -330, 110), r1 = 80, r2 = 63;
+  const d = c2.clone().sub(c1), ang = Math.atan2(d.z, -d.y);
+  for (let i = 0; i <= 40; i++) { const a = ang + Math.PI / 2 - Math.PI * i / 40 - 0.3; pts.push(v3(-485, c1.y + Math.cos(a) * r1 * -1, c1.z + Math.sin(a) * r1)); }
+  for (let i = 0; i <= 40; i++) { const a = ang - Math.PI / 2 - Math.PI * i / 40 + 0.3; pts.push(v3(-485, c2.y + Math.cos(a) * r2 * -1, c2.z + Math.sin(a) * r2)); }
+  const cv = new THREE.CatmullRomCurve3(pts, true); mesh(new THREE.TubeGeometry(cv, 160, 5, 6, true), MT.black, motor); }
+// hydraulic hoses to rotary cylinder
+{ const cv = new THREE.CatmullRomCurve3([v3(-570, 0, 40), v3(-575, -60, 120), v3(-570, -260, 160), v3(-540, -560, 180)]); mesh(new THREE.TubeGeometry(cv, 40, 7, 8), MT.black, motor); }
+
+// ---- workpiece (lathe profile, cut in real time)
+const ZMIN = -96, ZMAX = 2, DZ = 0.2, NS = Math.round((ZMAX - ZMIN) / DZ) + 1, SEG = 72, R0 = 17.5;
+const rad = new Float32Array(NS);
+const zs = i => ZMIN + i * DZ;
+function makeLathe(n) {
+ const g = new THREE.BufferGeometry(), pos = new Float32Array(n * SEG * 3), idx = [];
+ for (let i = 0; i < n - 1; i++) for (let s = 0; s < SEG; s++) { const a = i * SEG + s, b = i * SEG + (s + 1) % SEG, c = a + SEG, d = b + SEG; idx.push(a, c, b, b, c, d); }
+ g.setIndex(idx); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); return g;
+}
+const COS = [], SIN = []; for (let s = 0; s < SEG; s++) { COS.push(Math.cos(s / SEG * Math.PI * 2)); SIN.push(Math.sin(s / SEG * Math.PI * 2)); }
+function fillLathe(g, r, i0, i1) {
+ const p = g.attributes.position.array; let k = 0;
+ for (let i = i0; i <= i1; i++) { const z = zs(i), rr = r[i]; for (let s = 0; s < SEG; s++) { p[k++] = z; p[k++] = COS[s] * rr; p[k++] = SIN[s] * rr; } }
+ g.attributes.position.needsUpdate = true; g.computeVertexNormals(); g.computeBoundingSphere();
+}
+const workGeo = makeLathe(NS); const work = mesh(workGeo, MT.work, spin); part('work', work);
+let workDirty = true;
+const holes = []; let piece = null;
+function resetWork() {
+ for (let i = 0; i < NS; i++) rad[i] = zs(i) <= 0.61 ? R0 : 0;
+ holes.forEach(h => h.parent && h.parent.remove(h)); holes.length = 0;
+ if (piece) { scene.remove(piece.g); piece = null; }
+ workDirty = true;
+}
+
+// ---- saddle / cross slide / turret (in slant frame)
+const zAxis = SG('zaxis'), xAxis = SG('xaxis');
+const saddle = new THREE.Group(); slant.add(saddle); part('zaxis', saddle);
+box(300, 34, 300, MT.paint, saddle, [0, -292, -195]);
+[-260, -125].forEach(z => [-110, 110].forEach(x => box(60, 22, 44, MT.dark, saddle, [x, -306, z])));
+const cross = new THREE.Group(); slant.add(cross); part('xaxis', cross);
+box(230, 150, 200, MT.paint, cross, [70, -195, 0]);
+box(232, 20, 202, MT.blue, cross, [70, -125, 0]);
+[-75, 75].forEach(dx => box(30, 18, 360, MT.rail, saddle, [70 + dx, -266, -195]));
+// ball screws with stripes
+function screwTex() { const c = document.createElement('canvas'); c.width = 64; c.height = 64; const x = c.getContext('2d'); x.fillStyle = '#9aa0aa'; x.fillRect(0, 0, 64, 64); x.strokeStyle = '#3d424b'; x.lineWidth = 10; for (let i = -64; i < 128; i += 22) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 40, 64); x.stroke(); } const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t; }
+const zsMat = mat(0xffffff, 0.85, 0.3, { map: screwTex() }); zsMat.map.repeat.set(1, 40);
+const zScrew = cylX(14, 14, 760, zsMat, zAxis, -360, [-300, -192], 24);
+box(110, 110, 110, MT.dark, zAxis, [470, -300, -192]); cylX(46, 46, 65, MT.black, zAxis, 525, [-300, -192]); // Z servo
+box(70, 50, 60, MT.steel, saddle, [0, -300, -192]); // Z nut
+const xsMat = mat(0xffffff, 0.85, 0.3, { map: screwTex() }); xsMat.map.repeat.set(1, 18);
+const xScrew = (() => { const g = new THREE.CylinderGeometry(12, 12, 330, 24); g.rotateX(Math.PI / 2); return mesh(g, xsMat, saddle, [0, -258, -205]); })();
+box(100, 100, 80, MT.dark, saddle, [0, -258, -395]); cylZ(40, 70, MT.black, saddle, [0, -258, -470]); // X servo
+// flexible lube/cable carrier
+const xNut = box(60, 40, 50, MT.steel, cross, [0, -258, 0]);
+
+const turret = new THREE.Group(); slant.add(turret); part('turret', turret);
+cylX(95, 95, 140, MT.paint, turret, 60, [0, 0]);                // indexing housing
+cylX(100, 100, 16, MT.blue, turret, 196, [0, 0]);
+const disc = new THREE.Group(); turret.add(disc);
+const discM = mesh((() => { const g = new THREE.CylinderGeometry(128, 128, 72, 12); g.rotateZ(Math.PI / 2); return g; })(), MT.steel, disc, [26, 0, 0]);
+const stations = [];
+const toolMeshes = {};
+for (let k = 0; k < 12; k++) {
+ const s = new THREE.Group(); s.rotation.x = -k * Math.PI / 6; disc.add(s); stations.push(s);
+ const n = k + 1, T = TOOLS[n];
+ // station number plate
+ const lab = labelTex(String(n)); const pl = mesh(new THREE.PlaneGeometry(26, 26), new THREE.MeshBasicMaterial({ map: lab, transparent: true }), s, [-11, 0, 110], [0, -Math.PI / 2, 0]); pl.castShadow = false;
+ if (!T) { // empty / spare holders
+  if ([6, 9, 11].includes(n)) { box(40, 46, 46, MT.cast, s, [-30, 0, 112]); box(26, 26, 50, MT.dark, s, [-30, 0, 150]); }
+  else box(10, 30, 30, MT.dark, s, [-14, 0, 112]);
+  continue;
+ }
+ const g = new THREE.Group(); s.add(g); part(T.kind === 'drill' ? 'live' : 'tool', g); toolMeshes[n] = g;
+ if (T.kind === 'od' || T.kind === 'odf') {
+  box(44, 60, 56, MT.cast, g, [-32, 0, 112]);               // holder block
+  box(25, 25, T.re - 117, MT.dark, g, [T.xo + 14, 0, (111 + T.re - 6) / 2]); // shank (ends behind the insert, never past the tip)
+  const sh = new THREE.Shape(); const a = T.kind === 'od' ? 0.5 : 0.28; const L0 = 14;
+  sh.moveTo(0, 0); sh.lineTo(L0 * Math.cos(a), L0 * Math.sin(a)); sh.lineTo(L0 * (Math.cos(a) + 1), L0 * Math.sin(a)); sh.lineTo(L0, 0); sh.closePath();
+  const ig = new THREE.ExtrudeGeometry(sh, { depth: 5, bevelEnabled: false }); ig.rotateY(Math.PI / 2); ig.rotateX(-Math.PI / 2);
+  const ins = mesh(ig, MT.gold, g, [0, 0, 0]);
+  // place so tip sits at (xo, 0, re)
+  ins.rotation.set(0, 0, 0); ins.position.set(T.xo, 2, T.re); ins.rotation.y = Math.PI; ins.rotation.z = 0;
+  box(14, 6, 14, MT.insert, g, [T.xo + 7, 3, T.re - 7]);
+ } else if (T.kind === 'part') {
+  box(44, 60, 56, MT.cast, g, [-30, 0, 112]);
+  box(3, 22, T.re - 103, MT.dark, g, [T.xo + 1.5, 0, (100 + T.re - 3) / 2]);
+  box(3, 6, 6, MT.gold, g, [T.xo + 1.5, 0, T.re - 3]);
+ } else if (T.kind === 'drill') {
+  box(50, 64, 64, MT.blue, g, [-34, 0, 120]);              // driven tool head
+  cylX(14, 14, 26, MT.steel, g, -85, [0, 120], 20);         // collet nut
+  const d = cylX(2.5, 2.5, 38, MT.gold, g, T.xo, [0, 120], 14); d.userData.drill = true; g.userData.drillBit = d;
+  const tipc = (() => { const c = new THREE.ConeGeometry(2.5, 3, 14); c.rotateZ(Math.PI / 2); return mesh(c, MT.gold, g, [T.xo - 0.5 + 1.5, 0, 120]); })();
+ }
+}
+// coolant nozzle on turret top
+function labelTex(t, w = 64, h = 64, bg = '#ff6418', fg = '#fff', font = 'bold 40px Cairo') { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.fillStyle = bg; x.beginPath(); x.arc(w / 2, h / 2, w / 2 - 2, 0, 7); x.fill(); x.fillStyle = fg; x.font = font; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, w / 2, h / 2 + 2); const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; return tx; }
+
+// ---- tailstock (slant frame)
+const tail = SG('tail');
+box(220, 300, 170, MT.paint, tail, [380, -175, 120]);
+box(222, 22, 172, MT.blue, tail, [380, -30, 120]);
+cylX(50, 50, 190, MT.paint, tail, 270, [0, 0]);
+cylX(26, 26, 60, MT.steel, tail, 225, [0, 0]);
+{ const c = new THREE.ConeGeometry(18, 40, 24); c.rotateZ(Math.PI / 2); mesh(c, MT.steel, tail, [205, 0, 0]); }
+{ const cv = new THREE.CatmullRomCurve3([v3(470, -60, 120), v3(520, -120, 170), v3(520, -300, 200)]); mesh(new THREE.TubeGeometry(cv, 20, 6, 8), MT.black, tail); }
+
+// ---- chip conveyor + coolant tank (world)
+const conv = G('conv');
+function beltTex() { const c = document.createElement('canvas'); c.width = 128; c.height = 32; const x = c.getContext('2d'); x.fillStyle = '#3a4150'; x.fillRect(0, 0, 128, 32); x.fillStyle = '#1b1f27'; for (let i = 0; i < 128; i += 16) x.fillRect(i, 0, 4, 32); x.fillStyle = '#6b7383'; for (let i = 6; i < 128; i += 16) { x.beginPath(); x.arc(i + 4, 16, 2.5, 0, 7); x.fill(); } const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t; }
+const beltM = mat(0xffffff, 0.6, 0.5, { map: beltTex() }); beltM.map.repeat.set(30, 4);
+box(1060, 20, 300, beltM, conv, [20, -560, 190]);
+box(1060, 60, 10, MT.dark, conv, [20, -540, 40]); box(1060, 60, 10, MT.dark, conv, [20, -540, 340]);
+// conveyor outside the machine (like the real one): comes out from under the machine, bends up, motor + belt guard on the head, chute into a wheeled bin
+const cvM = mat(0x4a4f58, 0.35, 0.55), cvD = mat(0x2c3037, 0.4, 0.5);
+box(140, 90, 300, cvM, conv, [670, -545, 190]);                              // casing leaving the machine (low, under the body)
+{ const g = new THREE.CylinderGeometry(70, 70, 300, 24, 1, false, Math.PI, Math.PI / 2); g.rotateX(Math.PI / 2); mesh(g, cvM, conv, [740, -520, 190]); } // bend
+const RA = 0.78, RL = 520, rc = Math.cos(RA), rsn = Math.sin(RA);
+box(RL, 110, 300, cvM, conv, [770 + rc * RL / 2, -500 + rsn * RL / 2, 190], [0, 0, RA]);   // inclined section
+for (let i = 1; i < 6; i++) box(4, 112, 302, cvD, conv, [770 + rc * RL * i / 6, -500 + rsn * RL * i / 6, 190], [0, 0, RA]); // seams
+const HX = 770 + rc * RL + 20, HY = -500 + rsn * RL;
+box(170, 170, 320, cvM, conv, [HX, HY - 10, 190]);                          // head box
+box(150, 110, 230, cvM, conv, [HX + 35, HY - 135, 190]);                    // discharge chute
+cylZ(58, 150, cvD, conv, [HX - 30, HY + 120, 200]); cylZ(40, 20, cvM, conv, [HX - 30, HY + 120, 285]); // motor
+box(60, 70, 60, cvD, conv, [HX - 90, HY + 70, 120]);                        // gearbox
+{ const g = new THREE.CapsuleGeometry(36, 230, 6, 16); const m = mesh(g, cvD, conv, [HX - 20, HY + 20, 362]); m.rotation.z = 0.25; m.scale.z = 0.35; } // belt guard
+box(70, 50, 40, cvD, conv, [HX - 150, HY + 10, 360]);                       // switch box
+// A-frame legs under the rising section (like the real one)
+{ const top = v3(990, -360, 0); [60, 320].forEach(z => { [930, 1050].forEach(x => { const a = v3(x, -1000, z), b = top.clone().setZ(z), d = b.clone().sub(a);
+    const m = mesh(new THREE.BoxGeometry(22, d.length(), 22), cvM, conv, a.clone().addScaledVector(d, 0.5).toArray()); m.quaternion.setFromUnitVectors(v3(0, 1, 0), d.normalize()); });
+    box(110, 16, 16, cvM, conv, [990, -720, z]); box(60, 10, 60, cvD, conv, [930, -995, z]); box(60, 10, 60, cvD, conv, [1050, -995, z]); });
+  box(16, 16, 260, cvM, conv, [990, -720, 190]); }
+// wheeled chip bin, open top, handle in front
+const BX = HX + 60, BY = -780;
+box(320, 10, 360, cvM, conv, [BX, BY - 175, 190]);
+box(320, 350, 10, cvM, conv, [BX, BY, 15]); box(320, 350, 10, cvM, conv, [BX, BY, 365]);
+box(10, 350, 360, cvM, conv, [BX - 160, BY, 190]); box(10, 300, 360, cvM, conv, [BX + 175, BY - 10, 190], [0, 0, -0.18]);
+{ const cv = new THREE.CatmullRomCurve3([v3(BX + 190, BY + 170, 20), v3(BX + 330, BY + 150, 20), v3(BX + 330, BY + 150, 360), v3(BX + 190, BY + 170, 360)]); mesh(new THREE.TubeGeometry(cv, 30, 9, 8), cvM, conv); }
+[[-130, 40], [-130, 340], [130, 40], [130, 340]].forEach(([x, z]) => cylZ(20, 16, MT.black, conv, [BX + x, -982, z]));
+mesh(new THREE.PlaneGeometry(300, 340), mat(0xcfe6f5, 0.1, 0.05, { transparent: true, opacity: 0.55 }), conv, [BX, BY - 168, 190], [-Math.PI / 2, 0, 0]).castShadow = false;
+const tank = G('tank');
+box(1050, 230, 330, MT.paint, tank, [20, -880, 190]);
+box(1052, 20, 332, MT.blue, tank, [20, -760, 190]);
+cylY(32, 110, MT.dark, tank, [-380, -710, 260]); cylY(42, 70, MT.blue, tank, [-380, -630, 260]); // pump
+// pump hose: from the pump, hidden up inside the headstock, to the coolant hose base on top
+{ const cv = new THREE.CatmullRomCurve3([v3(-380, -575, 260), v3(-385, -520, 170), v3(-330, -300, 70), v3(-260, 100, 70), v3(-212, 200, 75), v3(-210, 222, 75)]); mesh(new THREE.TubeGeometry(cv, 80, 8, 8), MT.black, tank); }
+// articulated coolant hose above the chuck (segmented, bendable), pointing at the tool
+const NOZ = v3(-34, 62, 34);
+{ const hose = new THREE.Group(); tank.add(hose);
+  box(50, 16, 50, MT.dark, hose, [-210, 220, 75]);
+  const cv = new THREE.CatmullRomCurve3([v3(-210, 228, 75), v3(-200, 285, 78), v3(-150, 318, 72), v3(-85, 262, 60), v3(-52, 150, 46), NOZ.clone()]);
+  const segM = mat(0x2f6fe0, 0.15, 0.35), L = cv.getLength(), n = Math.floor(L / 9);
+  for (let i = 0; i <= n; i++) { const t = i / n, pnt = cv.getPointAt(t), tg = cv.getTangentAt(t);
+    const b = mesh(new THREE.SphereGeometry(7, 14, 10), segM, hose, pnt.toArray()); b.scale.set(1, 0.8, 1); b.quaternion.setFromUnitVectors(v3(0, 1, 0), tg);
+    const r = mesh(new THREE.CylinderGeometry(5.5, 7.5, 5, 14), segM, hose, pnt.clone().addScaledVector(tg, 4).toArray()); r.quaternion.setFromUnitVectors(v3(0, 1, 0), tg); }
+  const tg = cv.getTangentAt(1); const nz = mesh(new THREE.CylinderGeometry(3, 6, 14, 14), MT.orange, hose, NOZ.clone().addScaledVector(tg, 6).toArray()); nz.quaternion.setFromUnitVectors(v3(0, -1, 0), tg.clone().negate()); }
+
+// ---- enclosure (world)
+const enc = G('enc');
+const backW = box(1180, 1080, 20, MT.paint, enc, [0, -80, -560]);                  // back (solid)
+const sideL = box(20, 1080, 940, MT.paint, enc, [-600, -80, -90]);     // sides (solid)
+const sideR = box(20, 1080, 940, MT.paint, enc, [600, -80, -90]);
+// roof = glass in a frame, so you can always look inside from above
+const roofGlass = mesh(new THREE.PlaneGeometry(1180, 940), MT.glass.clone(), enc, [0, 470, -90], [-Math.PI / 2, 0, 0]); roofGlass.castShadow = false; roofGlass.renderOrder = 2;
+roofGlass.material.side = THREE.DoubleSide; roofGlass.material.opacity = 0.14;
+[[1220, 24, 30, 0, 475, -575], [1220, 24, 30, 0, 475, 395], [30, 24, 940, -605, 475, -90], [30, 24, 940, 605, 475, -90], [20, 22, 940, 0, 475, -90]].forEach(([w, h, d, x, y, z]) => box(w, h, d, MT.paint, enc, [x, y, z]));
+const frontTop = box(1240, 120, 30, MT.blue, enc, [0, 410, 405]);
+[-622, 622].forEach(x => box(24, 900, 30, MT.paint, enc, [x, -10, 405]));
+// fixed side glass panels of the front
+[[-480, 240], [480, 240]].forEach(([x, w]) => { box(w, 30, 30, MT.paint, enc, [x, 335, 400]); box(w, 30, 30, MT.paint, enc, [x, -335, 400]); const g = mesh(new THREE.PlaneGeometry(w - 10, 640), MT.glass, enc, [x, 0, 402]); g.castShadow = false; g.renderOrder = 2; });
+// sliding door (slides to the left, slowly)
+const door = new THREE.Group(); enc.add(door);
+box(720, 40, 30, MT.paint, door, [0, 330, 440]); box(720, 40, 30, MT.paint, door, [0, -330, 440]);
+box(40, 700, 30, MT.paint, door, [-340, 0, 440]); box(40, 700, 30, MT.paint, door, [340, 0, 440]);
+{ const g = mesh(new THREE.PlaneGeometry(640, 620), MT.glass, door, [0, 0, 442]); g.castShadow = false; g.renderOrder = 3; }
+box(24, 180, 24, MT.black, door, [300, 0, 470]);
+// brand plate
+{ const c = document.createElement('canvas'); c.width = 1024; c.height = 120; const x = c.getContext('2d'); x.fillStyle = '#1739b8'; x.fillRect(0, 0, 1024, 120); x.fillStyle = '#fff'; x.font = '800 70px Archivo, Cairo, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('EL MASRY', 420, 62); x.fillStyle = '#ff6418'; x.fillText('-', 620, 62); x.fillStyle = '#fff'; x.fillText('CNC', 740, 62); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; mesh(new THREE.PlaneGeometry(1020, 120), new THREE.MeshBasicMaterial({ map: t }), enc, [0, 410, 421]).castShadow = false; }
+
+// ---- control panel (world)
+const panel = G('panel');
+const pnl = new THREE.Group(); panel.add(pnl); pnl.position.set(780, 130, 300); pnl.rotation.y = -0.45;
+box(320, 560, 70, MT.dark, pnl, [0, 0, 0]);
+box(200, 30, 30, MT.dark, panel, [660, 330, 220]);
+const scrC = document.createElement('canvas'); scrC.width = 640; scrC.height = 470; const scrX = scrC.getContext('2d');
+const scrT = new THREE.CanvasTexture(scrC); scrT.colorSpace = THREE.SRGBColorSpace;
+mesh(new THREE.PlaneGeometry(260, 191), new THREE.MeshBasicMaterial({ map: scrT, toneMapped: false }), pnl, [0, 140, 36]).castShadow = false;
+{ const c = document.createElement('canvas'); c.width = 520; c.height = 520; const x = c.getContext('2d'); x.fillStyle = '#1c2029'; x.fillRect(0, 0, 520, 520);
+  const keys = 'OP7 8 9 NG4 5 6 XZ1 2 3 FS- 0 . TM'; let k = 0;
+  for (let r = 0; r < 5; r++) for (let q = 0; q < 6; q++) { x.fillStyle = q < 2 ? '#3a4152' : '#d9dde6'; x.fillRect(14 + q * 66, 14 + r * 58, 58, 48); x.fillStyle = q < 2 ? '#fff' : '#111'; x.font = 'bold 22px monospace'; x.textAlign = 'center'; x.fillText('ABCDEFGHIJKLMNOPQRSTUVWXYZ0123'[k++] || '', 43 + q * 66, 46 + r * 58); }
+  x.fillStyle = '#ff6418'; for (let q = 0; q < 6; q++) x.fillRect(14 + q * 66, 320, 58, 34);
+  x.fillStyle = '#2c3242'; x.beginPath(); x.arc(450, 120, 52, 0, 7); x.fill(); x.fillStyle = '#ccd'; x.beginPath(); x.arc(450, 120, 8, 0, 7); x.fill();
+  x.fillStyle = '#2c3242'; x.beginPath(); x.arc(450, 270, 40, 0, 7); x.fill();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; mesh(new THREE.PlaneGeometry(300, 300), mat(0xffffff, 0.1, 0.6, { map: t }), pnl, [0, -110, 36]).castShadow = false; }
+cylZ(18, 30, MT.green, pnl, [-110, -240, 45]); cylZ(18, 30, MT.red, pnl, [-60, -240, 45]);
+cylZ(14, 14, MT.yel, pnl, [110, -240, 40]); cylZ(26, 24, MT.red, pnl, [110, -240, 58]); // e-stop
+
+// coolant stream + chips
+const coolM = new THREE.MeshStandardMaterial({ color: 0xeaf6ff, emissive: 0x5fb8ff, emissiveIntensity: 0.35, roughness: 0.1, metalness: 0, transparent: true, opacity: 0.85, depthWrite: false });
+const stream = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 5.5, 1, 14, 1, true), coolM); scene.add(stream); stream.visible = false; part('cool', stream);
+const chipG = (() => { const cv = new (class extends THREE.Curve { getPoint(t, o = new THREE.Vector3()) { const a = t * Math.PI * 3.2; return o.set(Math.cos(a) * 2.5, Math.sin(a) * 2.5, t * 6 - 3); } })(); return new THREE.TubeGeometry(cv, 18, 0.6, 4, false); })();
+const chipM = mat(0x6d7480, 0.95, 0.25); const NCH = 500, chips = new THREE.InstancedMesh(chipG, chipM, NCH); chips.count = 0; chips.frustumCulled = false; scene.add(chips);
+{ const N = 1500, pile = new THREE.InstancedMesh(chipG, chipM, N); const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(); let sd = 7; const rn = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < N; i++) { const x = (rn() - .5) * 260, z = (rn() - .5) * 300, hmax = 190 * (1 - Math.min(1, (x * x) / 17000 + (z * z) / 30000)); const y = BY - 168 + Math.sqrt(rn()) * Math.max(30, hmax);
+    e.set(rn() * 6, rn() * 6, rn() * 6); q.setFromEuler(e); const sc = 2 + rn() * 1.6; m4.compose(v3(BX + x, y, 190 + z), q, v3(sc, sc, sc)); pile.setMatrixAt(i, m4); }
+  pile.castShadow = true; conv.add(pile); }
+const CH = []; const drops = new THREE.InstancedMesh(new THREE.SphereGeometry(2.2, 8, 6), coolM, 900); drops.count = 0; drops.frustumCulled = false; scene.add(drops); const DR = [];
+
+// ---------------- materials registry for highlight ----------------
+const pickList = [];
+Object.entries(PARTS).forEach(([k, g]) => g.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.userData.pk = k; pickList.push(o); } }));
+// keep material refs that are animated after clone
+const workMat = work.material;
+
+// ---------------- info ----------------
+const INFO = {
+ head: ['الرأس (الهيدستوك)', 'Headstock', 'جسم حديد زهر تقيل جواه عمود الدوران (السبندل) على رولمان دقيق. هو اللي شايل الظرف وبيلفه بالسرعة المطلوبة.'],
+ chuck: ['الظرف الهيدروليك واللقم', 'Hydraulic chuck & jaws', 'بيمسك الخامة بضغط زيت بيتظبط. اللقم (البرتقاني) بتتحرك على المسننات عشان تناسب القطر، وكل اللقم لازم تبقى على نفس المكان. الاسطوانة الهيدروليك في آخر السبندل من ورا.'],
+ work: ['الخامة (البار)', 'Workpiece', 'بار حديد قطره 35 مم. شوف الماكينة بتقطع منه طبقة طبقة لحد ما يطلع الشكل المرسوم في البرنامج بالظبط.'],
+ turret: ['البرج', 'Turret', 'شايل كل الأسلحة. لما البرنامج ينادي T0303 مثلا، البرج يلف لحد ما مكان 3 يبقى قصاد القطعة. سلاح واحد بس هو اللي بيقطع في المرة. في الموديل ده 12 مكان.'],
+ tool: ['السلاح والفص', 'Tool holder & insert', 'السلاح متربط في حامل السلاح (الناس بتقوله سافورت)، وفي طرفه الفص اللي بيقطع فعلا. الفص بيتغير لما يدوب.'],
+ live: ['السلاح الدوار', 'Live tool', 'سلاح بيلف بموتور جوه البرج. بيخلي المخرطة تخرم وتفرز على وش القطعة أو جنبها والقطعة واقفة بزاوية (محور C).'],
+ zaxis: ['محور Z (الطولي)', 'Z axis: servo + ball screw', 'الموتور السيرفو (الأسود في الآخر) بيلف البلي سكرو، والصامولة بتشد العربة على قضبان دقيقة (لينير). كده البرج بيتحرك بطول القطعة بدقة ميكرون.'],
+ xaxis: ['محور X (العرضي)', 'X axis: servo + ball screw', 'نفس الفكرة: سيرفو + بلي سكرو + قضبان، بس الحركة ناحية مركز القطعة. X في المخرطة بيتكتب بالقطر مش نص القطر.'],
+ tail: ['الغوراب الهيدروليك', 'Hydraulic tailstock', 'بيسند القطع الطويلة من الناحية التانية بسنبك دوار عشان ما تترعشش. في البرنامج ده القطعة قصيرة فمش محتاجينه.'],
+ bed: ['السرير المايل', 'Slant bed', 'السرير مايل عشان الرايش يقع لتحت بسهولة على السير، والماكينة تبقى أجمد وأسهل في الوصول للظرف.'],
+ base: ['قاعدة الماكينة', 'Machine base', 'قاعدة تقيلة بتشيل كل حاجة وبتتظبط بميزان على الأرض.'],
+ conv: ['سير الرايش والصندوق', 'Chip conveyor & bin', 'الرايش بيقع على السير اللي تحت الماكينة، يعدي في مجرى واسع من تحتها، وبعدين السير يطلع لفوق ويرمي الرايش من البوز في صندوق الرايش اللي على عجل. الموتور فوق والسير بتاعه جوه الغطا. الصندوق بيتفضى كل شوية، وتحت الرايش بيتجمع شوية مية.'],
+ tank: ['تانك التبريد والطلمبة', 'Coolant tank & pump', 'مية + زيت تبريد (لونه أبيض). الطلمبة بتطلعه في الخرطوم الأسود لخرطوم المية اللي فوق الظرف، ينزل على السلاح، ويرجع مع الرايش للتانك تاني. دايرة مقفولة.'],
+ cool: ['مية التبريد', 'Coolant', 'مية + زيت تبريد (لونها أبيض). بتبرد السلاح والقطعة وبتشيل الرايش من مكان القطع، وتنزل على السرير المايل للسير وترجع للتانك. بتشتغل بـ M08 وبتقف بـ M09.'],
+ panel: ['لوحة التحكم (الكنترول)', 'Control panel', 'هنا بتكتب البرنامج وتاخد الأوفست وتشغل الماكينة. الشاشة بتوريك مكان السلاح X وZ دلوقتي. زي كنترول GSK 988TA اللي على ماكينتنا.'],
+ brake: ['فرامل الظرف', 'Spindle brake', 'كاليبر هيدروليك أحمر بيمسك الطارة اللي ورا الظرف عشان القطعة ما تتحركش وقت التخريم بالسلاح الدوار. في الماكينة اللي بنشرح عليها M35 يمسك وM36 يفك.'],
+ motor: ['موتور الظرف والسير', 'Spindle motor & belt', 'الموتور الرئيسي بيلف السبندل عن طريق سير وطارتين.'],
+ enc: ['الكابينة والباب', 'Enclosure & door', 'غطا الماكينة بيحمي العامل من الرايش والمية. السقف هنا إزاز عشان تشوف جوه من فوق، والباب بيتقفل ويتفتح بزرار "الباب" تحت. الماكينة ما تشتغلش والباب مفتوح في الحقيقة.'],
+};
+const LBL = {
+ head: () => v3(-320, 215, 150), chuck: () => v3(-100, 92, 40), work: () => v3(-20, 20, 0), turret: () => turret.localToWorld(v3(130, 95, 0)),
+ tool: () => liveTipWorld(), zaxis: () => slant.localToWorld(v3(300, -300, -192)), xaxis: () => saddle.localToWorld(v3(0, -258, -330)),
+ tail: () => tail.localToWorld(v3(380, -30, 120)), bed: () => slant.localToWorld(v3(-200, -330, 260)), conv: () => v3(HX, HY + 120, 190),
+ tank: () => v3(-380, -600, 260), cool: () => NOZ.clone().add(v3(-40, 60, 0)), panel: () => pnl.localToWorld(v3(0, 280, 0)), brake: () => v3(-152, 195, 0), motor: () => v3(-520, -230, 110),
+};
+const lblEls = {};
+Object.keys(LBL).forEach(k => { const e = document.createElement('div'); e.className = 'lbl'; e.textContent = INFO[k][0].split(' (')[0]; e.onclick = () => select(k); $('labels').append(e); lblEls[k] = e; });
+let selected = null;
+function select(k) {
+ if (selected) { setGlow(selected, 0); lblEls[selected]?.classList.remove('sel'); }
+ selected = k; if (!k) { $('info').style.display = 'none'; return; }
+ setGlow(k, 1); lblEls[k]?.classList.add('sel');
+ $('infoT').textContent = INFO[k][0]; $('infoE').textContent = INFO[k][1]; $('infoP').textContent = INFO[k][2]; $('info').style.display = 'block';
+}
+function setGlow(k, on) { pickList.forEach(o => { if (o.userData.pk === k && o.material.emissive) { o.material.emissive.setHex(on ? 0xff6418 : 0); o.material.emissiveIntensity = on ? 0.35 : 0; } }); }
+$('infoX').onclick = () => select(null);
+const ray = new THREE.Raycaster(); let down = null;
+renderer.domElement.addEventListener('pointerdown', e => down = [e.clientX, e.clientY]);
+renderer.domElement.addEventListener('pointerup', e => {
+ if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
+ const r = renderer.domElement.getBoundingClientRect();
+ ray.setFromCamera({ x: (e.clientX - r.left) / r.width * 2 - 1, y: -(e.clientY - r.top) / r.height * 2 + 1 }, camera);
+ const hit = ray.intersectObjects(pickList.filter(o => o.visible && !(o.material.opacity < 0.3)), false)[0];
+ select(hit ? hit.object.userData.pk : null);
+});
+
+// ---------------- state & simulation ----------------
+const S = {};
+function resetState() {
+ Object.assign(S, { i: 0, t: 0, c: { ...TL.c0 }, tool: 12, st: 12, rpm: 0, rpmV: 0, ang: 0, cool: false, cmode: false, live: false, brake: false, cBase: 0, czFrom: 0, line: -1, done: new Set(), end: false, F: 0 });
+ resetWork(); setStation(12);
+ Object.values(toolMeshes).forEach(g => g.visible = true);
+ CH.length = 0; DR.length = 0;
+}
+function setStation(st) { disc.rotation.x = (st - 1) * Math.PI / 6; }
+function liveTipLocal(c = S.c, t = S.tool) { const T = tl(t); return v3(c.x + T.xo, 0, -(c.rr - T.re)); }
+function liveTipWorld() { return slant.localToWorld(liveTipLocal()); }
+let playing = false, speed = 3, stepStop = -1;
+
+function applyPose() {
+ const c = S.c;
+ saddle.position.x = c.x;
+ cross.position.set(c.x, 0, -c.rr);
+ turret.position.set(c.x, 0, -c.rr);
+ xNut.position.set(0, -258, 0);
+ zsMat.map.offset.y = c.x / 10 / 760 * 40 * -1; xsMat.map.offset.y = c.rr / 10 / 330 * 18;
+}
+function cutAt(tip, tool) {
+ const T = TOOLS[tool]; if (!T || S.rpmV < 50) return false;
+ const r = Math.max(0, tip.X / 2); let cut = false;
+ let z0, z1; if (T.kind === 'part') { z0 = tip.Z; z1 = tip.Z + 3; } else if (T.kind === 'drill') return false; else { z0 = tip.Z + 1e-6; z1 = tip.Z + 0.8; }
+ const i0 = Math.max(0, Math.ceil((z0 - ZMIN) / DZ)), i1 = Math.min(NS - 1, Math.floor((z1 - ZMIN) / DZ));
+ for (let i = i0; i <= i1; i++) if (rad[i] > r + 1e-4) { rad[i] = r; cut = true; }
+ if (cut) workDirty = true; return cut;
+}
+function drillAt(tip) {
+ if (!S.live || S.tool !== 3) return false;
+ const depth = 0.25 - tip.Z; if (depth <= 0) return false;
+ const key = Math.round(S.c.C);
+ let h = holes.find(o => o.userData.key === key && o.parent === work.parent);
+ if (!h) {
+  h = new THREE.Group(); h.userData = { key, d: 0 };
+  const disk = new THREE.Mesh(new THREE.CircleGeometry(2.6, 24).rotateY(Math.PI / 2), MT.hole); disk.position.x = 0.24; h.add(disk);
+  const r = tip.X / 2, y = SN * r, z = -CS * r, a = -S.ang;
+  h.position.set(0, y * Math.cos(a) - z * Math.sin(a), y * Math.sin(a) + z * Math.cos(a)); h.scale.setScalar(0.01); spin.add(h); holes.push(h);
+ }
+ if (depth > h.userData.d) { h.userData.d = depth; h.scale.setScalar(Math.min(1, depth / 1.5)); }
+ return true;
+}
+function partOff() {
+ if (piece) return; const zc = -45; const i0 = Math.ceil((zc - ZMIN) / DZ);
+ const n = NS - i0; const r2 = new Float32Array(n); for (let i = 0; i < n; i++) { r2[i] = rad[i0 + i]; rad[i0 + i] = 0; } r2[0] = 0;
+ const g = makeLathe(n); const rr = new Float32Array(NS); rr.set(r2, i0); fillLathe2(g, r2, i0);
+ const grp = new THREE.Group(); scene.add(grp); grp.quaternion.copy(spin.quaternion);
+ mesh(g, workMat, grp);
+ holes.forEach(h => grp.attach(h));
+ piece = { g: grp, v: v3(0, 0, 0), w: 2.5, rest: false }; workDirty = true;
+}
+function fillLathe2(g, r, i0) { const p = g.attributes.position.array; let k = 0; for (let i = 0; i < r.length; i++) { const z = zs(i0 + i); for (let s = 0; s < SEG; s++) { p[k++] = z; p[k++] = COS[s] * r[i]; p[k++] = SIN[s] * r[i]; } } g.attributes.position.needsUpdate = true; g.computeVertexNormals(); g.computeBoundingSphere(); }
+
+function emitChips(tipW, n, kind) {
+ for (let k = 0; k < n; k++) {
+  if (CH.length >= NCH) CH.shift();
+  const sp = kind === 'drill' ? v3(20 + Math.random() * 40, (Math.random() - .5) * 80, (Math.random() - .5) * 80) : v3((Math.random() - .2) * 60, -40 - Math.random() * 60, 40 + Math.random() * 90);
+  CH.push({ p: tipW.clone(), v: sp, r: Math.random() * 6, w: (Math.random() - .5) * 20, life: 0, s: 0.5 + Math.random() * 0.5, rest: false });
+ }
+}
+function emitDrops(a, b, n) { for (let k = 0; k < n; k++) { if (DR.length >= 900) DR.shift(); const t = Math.random(); DR.push({ p: a.clone().lerp(b, t), v: v3((Math.random() - .5) * 140, -40 - Math.random() * 160, 20 + Math.random() * 140), life: 0, s: 0.4 + Math.random() * 0.6 }); } }
+
+function setLine(i) {
+ if (i === S.line) return;
+ if (S.line >= 0) S.done.add(S.line);
+ if (stepStop >= 0 && S.line >= 0) { playing = false; stepStop = -1; updPlay(); }
+ S.line = i; renderProg();
+}
+function tick(dt) {
+ let budget = dt;
+ while (budget > 0 && playing) {
+  const a = TL.A[S.i]; if (!a) { playing = false; S.end = true; updPlay(); break; }
+  if (S.t === 0) { setLine(a.line); if (!playing) break; startAction(a); }
+  const step = Math.min(budget, a.dur - S.t, 1 / 240 * Math.max(1, speed));
+  S.t += step; budget -= step; S.rpmV += (S.rpm - S.rpmV) * Math.min(1, step * 3);
+  runAction(a, Math.min(1, S.t / a.dur), step);
+  if (S.t >= a.dur - 1e-9) { endAction(a); S.i++; S.t = 0; }
+ }
+}
+function startAction(a) {
+ if (a.t === 'dw') { if ('rpm' in a) S.rpm = a.rpm; if ('cool' in a) S.cool = a.cool; if ('cmode' in a) S.cmode = a.cmode; if ('live' in a) S.live = a.live; if ('brake' in a) S.brake = a.brake; }
+ if (a.t === 'idx') S.stFrom = S.st;
+ if (a.t === 'cz') { S.czFrom = S.ang; S.cBase = Math.ceil(S.ang / (Math.PI * 2) - 1e-6) * Math.PI * 2; }
+}
+function runAction(a, u, dt) {
+ if (a.t === 'mv') {
+  const e = u; const prev = { ...S.c };
+  S.c = { x: a.a.x + (a.b.x - a.a.x) * e, rr: a.a.rr + (a.b.rr - a.a.rr) * e, C: a.a.C + (a.b.C - a.a.C) * e };
+  if (S.cmode) S.ang = S.cBase + S.c.C * Math.PI / 180;
+  if (a.cut) {
+   // sub-steps so fast playback still cuts cleanly
+   const n = Math.max(1, Math.ceil(Math.hypot(S.c.x - prev.x, S.c.rr - prev.rr) / 0.15));
+   let did = false;
+   for (let k = 1; k <= n; k++) { const c = { x: prev.x + (S.c.x - prev.x) * k / n, rr: prev.rr + (S.c.rr - prev.rr) * k / n }; const tp = tipOf(c, S.tool); did = cutAt(tp, S.tool) || did; if (S.tool === 3) did = drillAt(tp) || did; }
+   if (did) if (Math.random() < 0.5) emitChips(liveTipWorld(), Math.min(3, Math.ceil(dt * 60)), S.tool === 3 ? 'drill' : 'od');
+   if (S.tool === 4 && tipOf(S.c, 4).X < 0.4) partOff();
+  }
+  S.F = a.cut ? 1 : 0;
+ } else if (a.t === 'idx') {
+  const steps = ((a.to - a.from) % 12 + 12) % 12; const k = Math.max(0, Math.min(1, (u * a.dur - 0.25) / (a.dur - 0.5)));
+  const ee = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2; setStation(a.from + steps * ee);
+  turret.position.x = S.c.x + Math.sin(Math.min(1, u * 4) * Math.PI) * 0; // (unclamp visual kept simple)
+ } else if (a.t === 'cz') {
+  const k = u < .5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2; S.ang = S.czFrom + (S.cBase - S.czFrom) * k;
+ }
+}
+function endAction(a) { if (a.t === 'idx') { S.tool = a.to; S.st = a.to; setStation(a.to); } if (a.t === 'cz') S.ang = S.cBase; }
+
+// ---------------- UI ----------------
+const progEl = $('prog');
+progEl.innerHTML = P.map((p, i) => `<li data-i="${i}"><i>${i + 1}</i><span></span></li>`).join('');
+progEl.querySelectorAll('li').forEach((li, i) => { li.querySelector('span').textContent = P[i][0]; li.onclick = () => showLine(i); });
+function showLine(i) { $('phase').textContent = 'سطر ' + (i + 1) + ' • ' + P[i][2]; $('nowC').textContent = P[i][0]; $('nowX').textContent = P[i][1]; }
+function renderProg() {
+ progEl.querySelectorAll('li').forEach((li, i) => { li.classList.toggle('on', i === S.line); li.classList.toggle('done', S.done.has(i) && i !== S.line); });
+ if (S.line >= 0) { showLine(S.line); const li = progEl.children[S.line]; const top = li.offsetTop - progEl.clientHeight / 2; progEl.scrollTo({ top, behavior: 'smooth' }); }
+}
+function updPlay() { $('bPlay').textContent = playing ? '⏸ إيقاف' : (S.end ? '↺ من الأول' : '▶ تشغيل'); if (S.end && piece) goCam('all'); $('bPlay').classList.toggle('on', true); }
+$('bPlay').onclick = () => { if (S.end) { resetState(); renderProg(); } playing = !playing; stepStop = -1; updPlay(); };
+$('bStep').onclick = () => { if (S.end) { resetState(); } stepStop = 1; playing = true; updPlay(); };
+$('bReset').onclick = () => { resetState(); playing = false; updPlay(); renderProg(); showLine(0); };
+document.querySelectorAll('[data-sp]').forEach(b => b.onclick = () => { speed = +b.dataset.sp; document.querySelectorAll('[data-sp]').forEach(x => x.classList.toggle('on', x === b)); });
+let doorClosed = false, doorU = 1; // doorU: 0 closed .. 1 open
+function updDoor() { $('bDoor').textContent = doorClosed ? 'افتح الباب' : 'اقفل الباب'; $('bDoor').classList.toggle('on', doorClosed); }
+$('bDoor').onclick = () => { doorClosed = !doorClosed; updDoor(); };
+let showLbl = true; $('bLbl').onclick = () => { showLbl = !showLbl; $('labels').style.display = showLbl ? '' : 'none'; $('bLbl').classList.toggle('on', showLbl); };
+const CAMS = {
+ all: [v3(1500, 700, 2300), v3(260, -200, 0)],
+ cut: [v3(40, 90, 300), v3(-28, 8, 0)],
+ tur: [v3(520, 420, 520), v3(60, 120, -120)],
+ pan: [v3(1050, 250, 900), v3(780, 130, 300)],
+ conv: [v3(2350, 250, 1650), v3(980, -560, 190)],
+};
+let camAnim = null, follow = false;
+function goCam(k) {
+ follow = k === 'fol';
+ document.querySelectorAll('[data-cam]').forEach(x => x.classList.toggle('on', x.dataset.cam === k));
+ if (follow) { const t = liveTipWorld(); camAnim = { p0: camera.position.clone(), t0: controls.target.clone(), p1: t.clone().add(v3(160, 140, 260)), t1: t, u: 0 }; return; }
+ const [p, t] = CAMS[k]; const p1 = k === 'all' && camera.aspect < 1 ? t.clone().lerp(p, 1.7) : p.clone(); camAnim = { p0: camera.position.clone(), t0: controls.target.clone(), p1, t1: t.clone(), u: 0 };
+}
+document.querySelectorAll('[data-cam]').forEach(b => b.onclick = () => goCam(b.dataset.cam));
+controls.addEventListener('start', () => { camAnim = null; });
+
+// DRO + screen
+function dro() {
+ const tp = tipOf(S.c, S.tool), on = S.tool <= 4;
+ const fx = v => (v >= 0 ? ' ' : '') + v.toFixed(3);
+ const X = on ? fx(tp.X) : '  ---', Z = on ? fx(tp.Z) : '  ---';
+ const C = (S.cmode ? (S.c.C).toFixed(3) : '0.000');
+ const T = 'T' + String(S.tool <= 4 ? S.tool : 0).padStart(2, '0') + String(S.tool <= 4 ? S.tool : 0).padStart(2, '0');
+ const st = [S.rpm ? 'الظرف شغال' : 'الظرف واقف', S.cool ? 'تبريد' : '', S.cmode ? 'محور C' : '', S.live ? 'سلاح دوار' : '', S.brake ? 'فرامل' : ''].filter(Boolean).join(' • ');
+ $('dro').innerHTML = `<span>X</span><em>${X}</em><span>Z</span><em>${Z}</em><span>C</span><em>${C}</em><span>S</span><em>${Math.round(S.rpmV)}</em><span>T</span><em>${T}</em><div class="st"></div>`;
+ $('dro').querySelector('.st').textContent = st;
+ const x = scrX; x.fillStyle = '#04122b'; x.fillRect(0, 0, 640, 470); x.fillStyle = '#1739b8'; x.fillRect(0, 0, 640, 44);
+ x.fillStyle = '#fff'; x.font = 'bold 24px monospace'; x.fillText('AUTO   O0001   ' + T, 16, 30);
+ x.font = 'bold 34px monospace'; x.fillStyle = '#9fe3ff'; x.fillText('X ' + X, 20, 96); x.fillText('Z ' + Z, 20, 140); x.fillText('C ' + C, 20, 184);
+ x.font = 'bold 22px monospace'; x.fillStyle = '#ffcf8a'; x.fillText('S ' + Math.round(S.rpmV) + '   F ' + (S.F ? 'CUT' : 'RAPID'), 360, 96);
+ x.fillStyle = '#0a2350'; x.fillRect(0, 210, 640, 260);
+ for (let k = -2; k <= 4; k++) { const i = S.line + k; if (i < 0 || i >= P.length) continue; x.fillStyle = k === 0 ? '#ff6418' : 'transparent'; if (k === 0) x.fillRect(0, 222 + (k + 2) * 34, 640, 34); x.fillStyle = k === 0 ? '#fff' : '#b9c6e6'; x.font = '22px monospace'; x.fillText(P[i][0].slice(0, 40), 16, 246 + (k + 2) * 34); }
+ scrT.needsUpdate = true;
+}
+
+// labels projection
+const tmp = v3();
+const occ = [backW, sideL, sideR], ocRay = new THREE.Raycaster(), hidden = {}; let ocN = 0;
+function placeLabels() {
+ if (!showLbl) return; const w = stage.clientWidth, h = stage.clientHeight;
+ if (ocN++ % 6 === 0) for (const k in LBL) { const a = LBL[k](), d = a.clone().sub(camera.position), L = d.length(); ocRay.set(camera.position, d.normalize()); ocRay.far = L - 5; hidden[k] = ocRay.intersectObjects(occ, false).length > 0; }
+ for (const k in LBL) { tmp.copy(LBL[k]()); tmp.project(camera); const e = lblEls[k]; if ((k === 'cool' && !stream.visible) || hidden[k]) { e.style.display = 'none'; continue; }
+  if (tmp.z > 1 || Math.abs(tmp.x) > 1.05 || Math.abs(tmp.y) > 1.05) { e.style.display = 'none'; continue; }
+  e.style.display = ''; e.style.transform = `translate(${(tmp.x + 1) / 2 * w}px,${(1 - tmp.y) / 2 * h - 10}px) translate(-50%,-100%)`; }
+}
+
+// ---------------- loop ----------------
+function resize() { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+new ResizeObserver(resize).observe(stage);
+const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _s = v3();
+let last = performance.now(), droT = 0, beltOff = 0;
+function frame(now) {
+ const dt = Math.min(0.05, (now - last) / 1000); last = now;
+ if (playing) tick(dt * speed);
+ // spindle
+ if (!S.cmode) S.ang += Math.min(5, S.rpmV / 60 * 0.18) * Math.PI * 2 * dt * Math.min(speed, 3) * (S.rpmV > 1 ? 1 : 0);
+ spin.rotation.x = S.ang;
+ applyPose();
+ caliper.position.y = S.brake ? 120 : 132; caliper.material.emissive?.setHex(S.brake ? 0x660000 : (selected === 'brake' ? 0xff6418 : 0));
+ if (toolMeshes[3]?.userData.drillBit && S.live) toolMeshes[3].rotation.z += 0; // drill spin visual below
+ if (S.live) toolMeshes[3].children.forEach(o => { if (o.userData.drill) o.rotation.x += dt * 40; });
+ if (workDirty) { fillLathe(workGeo, rad, 0, NS - 1); workDirty = false; }
+ { const tgt = doorClosed ? 0 : 1; const sp = dt / 2.6; doorU += Math.sign(tgt - doorU) * Math.min(sp, Math.abs(tgt - doorU)); const k = doorU < .5 ? 2 * doorU * doorU : 1 - (-2 * doorU + 2) ** 2 / 2; door.position.x = -600 * k; }
+ // coolant
+ const tipW = liveTipWorld();
+ stream.visible = S.cool && S.tool <= 4 && !S.end;
+ if (stream.visible) {
+  const a = NOZ.clone(), b = tipW.clone();
+  const d = b.clone().sub(a); stream.position.copy(a).addScaledVector(d, 0.5); stream.scale.set(1, d.length(), 1);
+  stream.quaternion.setFromUnitVectors(v3(0, 1, 0), d.normalize().negate());
+  coolM.opacity = 0.8 + Math.sin(now / 50) * 0.08;
+  if (playing) emitDrops(tipW, tipW.clone().add(v3(0, -4, 10)), Math.ceil(dt * 420));
+ }
+ // chips physics
+ const gdt = dt * Math.min(speed, 3);
+ CH.forEach(c => { if (c.rest) return; c.v.y -= 900 * gdt; c.p.addScaledVector(c.v, gdt); c.r += c.w * gdt; c.life += gdt;
+  if (c.bin) { if (c.p.y < BY - 40 + Math.random() * 40) { c.rest = true; c.life = -1e9; } }
+  else if (c.p.y < -548 && c.p.z > 40 && c.p.z < 340 && c.p.x < 550) { c.p.y = -548; c.rest = true; }
+  else if (c.p.y < -560) { c.p.y = -560; c.rest = true; } });
+ beltOff += dt * (playing ? 0.06 : 0); beltM.map.offset.x = -beltOff * 3;
+ CH.forEach(c => { if (c.rest && !c.bin && c.p.x < 560) c.p.x += dt * (playing ? 0.06 * 3 * 1060 / 30 : 0); if (c.p.x >= 560 && c.rest && !c.bin) { c.bin = true; c.rest = false; c.p.set(HX + 35 + (Math.random() - .5) * 80, HY - 190, 120 + Math.random() * 140); c.v.set(0, -50, 0); c.s *= 2.2; } });
+ for (let i = CH.length - 1; i >= 0; i--) if (CH[i].life > 60) CH.splice(i, 1);
+ chips.count = CH.length; CH.forEach((c, i) => { _e.set(c.r, c.r * 1.3, c.r * .7); _q.setFromEuler(_e); _s.setScalar(c.s); _m.compose(c.p, _q, _s); chips.setMatrixAt(i, _m); }); chips.instanceMatrix.needsUpdate = true;
+ DR.forEach(d => { d.v.y -= 900 * gdt; d.p.addScaledVector(d.v, gdt); d.life += gdt; if (d.p.y < -545) { d.p.y = -545; d.v.set(d.v.x * 0.3, 0, d.v.z * 0.3); d.life = Math.max(d.life, 1.6); } }); for (let i = DR.length - 1; i >= 0; i--) if (DR[i].life > 2) DR.splice(i, 1);
+ drops.count = DR.length; DR.forEach((d, i) => { _m.makeScale(d.s, d.s, d.s).setPosition(d.p); drops.setMatrixAt(i, _m); }); drops.instanceMatrix.needsUpdate = true;
+ // falling part
+ if (piece && !piece.rest) { piece.v.y -= 900 * gdt; piece.g.position.addScaledVector(piece.v, gdt); piece.g.rotation.x += piece.w * gdt; piece.g.rotation.z -= 0.6 * gdt;
+  if (piece.g.position.y < -530) { piece.g.position.y = -530; piece.rest = true; piece.g.rotation.set(0, 0, 0); } }
+ if (piece && piece.rest && S.end) { // show the finished part big in front of the machine
+  piece.show = Math.min(1, (piece.show || 0) + dt / 1.5); const k = 1 - (1 - piece.show) ** 3;
+  piece.g.position.lerpVectors(v3(0, -530, 190), v3(60, 120, 560), k); piece.g.scale.setScalar(1 + 3 * k);
+  piece.g.rotation.y += dt * 0.6; piece.g.rotation.x = -0.35 * k; }
+ // camera
+ if (camAnim) { camAnim.u = Math.min(1, camAnim.u + dt / 1.1); const k = 1 - (1 - camAnim.u) ** 3; camera.position.lerpVectors(camAnim.p0, camAnim.p1, k); controls.target.lerpVectors(camAnim.t0, camAnim.t1, k); if (camAnim.u >= 1) camAnim = null; }
+ else if (follow) { const d = tipW.clone().sub(controls.target); controls.target.add(d); camera.position.add(d); }
+ controls.update();
+ droT += dt; if (droT > 0.1) { droT = 0; dro(); }
+ renderer.render(scene, camera); placeLabels();
+ requestAnimationFrame(frame);
+}
+resetState(); updDoor(); renderProg(); showLine(0); updPlay();
+camera.position.copy(CAMS.all[0]); controls.target.copy(CAMS.all[1]); document.querySelector('[data-cam=all]').classList.add('on');
+resize(); if (camera.aspect < 1) camera.position.copy(CAMS.all[1].clone().lerp(CAMS.all[0], 1.7)); dro(); requestAnimationFrame(frame);
+window.__S = S; window.__TL = TL; window.__cam = (p, t) => { camAnim = null; follow = false; camera.position.set(...p); controls.target.set(...t); }; window.__dbg = () => ({ r: Array.from(rad.slice(Math.round((-1-ZMIN)/DZ), Math.round((1.2-ZMIN)/DZ))).map(v=>+v.toFixed(2)), h: holes.map(h => [h.position.toArray().map(v=>+v.toFixed(2)), +h.scale.x.toFixed(2)]) }); window.__go = (sp) => { speed = sp; playing = true; }; window.__ff = (sec) => { playing = true; for (let t = 0; t < sec; t += 0.02) tick(0.02); };
+</script>
+</body>
+</html>
