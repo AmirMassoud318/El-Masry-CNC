@@ -49,6 +49,15 @@ header p{margin:0;color:#d5ddff;font-size:15px}
 .pad .b:active{background:var(--or)}
 .jm{padding:8px 10px;border-radius:10px;background:#10204a;border:1px solid #2d4a9a;font-size:14.5px;line-height:1.6;min-height:48px}
 .jm.bad{background:#3a0d12;border-color:#e53935}
+#crash[hidden]{display:none!important}
+#crash{position:absolute;inset:0;display:grid;place-items:center;z-index:6;pointer-events:none;animation:cfl .9s ease-out}
+#crash::before{content:"";position:absolute;inset:0;box-shadow:inset 0 0 90px 20px rgba(229,57,53,.45)}
+#crash .cb{position:relative;pointer-events:auto;max-width:min(420px,90%);background:rgba(40,6,10,.94);border:2px solid #ff3b30;border-radius:16px;padding:16px 18px;text-align:center}
+#crash b{display:block;font:900 26px Cairo;color:#ff5a4f}
+#crash p{margin:8px 0 12px;font-size:15.5px;line-height:1.7}
+#crash .b{background:#c62828;border-color:#ff5a4f;min-width:140px;font-size:17px}
+@keyframes cfl{0%{background:rgba(255,40,30,.25)}100%{background:transparent}}
+@keyframes cpl{from{opacity:.55}to{opacity:1}}
 @media(max-width:900px){body.jogm #bar{display:none}body.jogm #pgs [data-pg]{display:none}body.jogm #view{height:42vh}body.jogm #jog .jh{display:none}}
 #prog{flex:1;overflow:auto;margin:0;padding:8px 0;list-style:none;direction:ltr;font:500 14px/1.75 "JetBrains Mono",monospace}
 #prog li{padding:0 14px;display:flex;gap:10px;color:#c3cbe6;cursor:pointer}
@@ -103,7 +112,7 @@ header p{margin:0;color:#d5ddff;font-size:15px}
  <div id="stage">
   <div id="view"><div id="load">بيحمّل الماكينة…</div>
   <div id="labels"></div>
-  <div id="dro"></div>
+  <div id="dro"></div><div id="crash" hidden><div class="cb"><b>⚠ ALARM</b><p id="crashT"></p><button class="b" id="crashR">RESET</button></div></div>
   <div id="hint">اسحب للف • اسكرول للزووم • دوس على الأسماء</div>
   <div id="info"><button id="infoX" aria-label="قفل">×</button><h3 id="infoT"></h3><h4 id="infoE"></h4><p id="infoP"></p></div></div>
   <div id="bar">
@@ -1066,11 +1075,23 @@ function pickProg(k) {
 }
 document.querySelectorAll('[data-pg]').forEach(b => b.onclick = () => pickProg(+b.dataset.pg));
 // ---------------- manual jog ----------------
-let jSpd = 0.4, jDir = 0, jTimer = null, jRpm = 0, jLast = performance.now();
+let jSpd = 0.4, jDir = 0, jTimer = null, jRpm = 0, jLast = performance.now(), jAlarm = false, jShake = 0;
+let actx = null;
+function crunch() { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); const t = actx.currentTime, n = actx.sampleRate * 0.6, buf = actx.createBuffer(1, n, actx.sampleRate), d = buf.getChannelData(0);
+ for (let i = 0; i < n; i++) { const k = i / n; d[i] = (Math.random() * 2 - 1) * Math.pow(1 - k, 2.5) * (k < 0.02 ? k / 0.02 : 1); }
+ const src = actx.createBufferSource(); src.buffer = buf; const f = actx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1800; f.Q.value = 0.7; const gn = actx.createGain(); gn.gain.value = 0.9;
+ src.connect(f).connect(gn).connect(actx.destination); src.start(t);
+ const o = actx.createOscillator(), og = actx.createGain(); o.type = 'square'; o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(40, t + 0.35); og.gain.setValueAtTime(0.35, t); og.gain.exponentialRampToValueAtTime(0.001, t + 0.4); o.connect(og).connect(actx.destination); o.start(t); o.stop(t + 0.45); } catch (e) {} }
+function jCrash(t) { if (jAlarm) return; jAlarm = true; clearInterval(jTimer); jTimer = null; jShake = 0.35;
+ jRpm = 0; S.rpm = 0; S.rpmV = 0; S.cool = false; jSpin(0); workMat.emissive.setHex(0x880000);
+ $('crashT').textContent = t; $('crash').hidden = false; jsay('ALARM: الماكينة وقفت. دوس RESET.', true); }
+$('crashR').onclick = () => { jAlarm = false; $('crash').hidden = true; workMat.emissive.setHex(0); const tp = tipOf(S.c, S.tool); S.c = { ...centerOf(Math.max(tp.X, 80), 30, S.tool), C: S.c.C };
+ jsay('RESET: السلاح رجع لمكان الأمان.'); };
 const jsay = (t, bad) => { const e = $('jMsg'); e.textContent = t; e.classList.toggle('bad', !!bad); };
 const matR = z => { if (z > 0.62) return 0; const i = Math.round((z - ZMIN) / DZ); return i < 0 ? R0 : rad[Math.min(NS - 1, i)]; };
 function inMat(X, Z) { const r = X / 2; if (Z > 0.62 || r >= matR(Z)) return 0; let dz = 0; while (Z + dz <= 0.62 && matR(Z + dz) > r) dz += 0.05; return Math.min(matR(Z) - r, dz); }
 function setJog(on) {
+ if (!on && jAlarm) $('crashR').click();
  jogOn = on; document.body.classList.toggle('jogm', on); playing = false; updPlay(); $('bJog').classList.toggle('on', on); $('jog').hidden = !on; $('now').hidden = on; $('prog').hidden = on;
  document.querySelectorAll('#bar .grp')[0].style.display = on ? 'none' : '';
  if (on) { resetState(); S.end = false; S.tool = 1; S.st = 1; setStation(1); S.c = { ...centerOf(80, 30, 1), C: 0 }; jRpm = 0; S.rpm = S.rpmV = 0; S.cmode = false; jSel(1, true); jSpin(0); goCam('cut'); jsay('السلاح 1 جاهز. اضغط مطوّل على الأسهم عشان تحرّكه. شغّل الظرف M03 وقرّب، وهتشوفه بيقطع.'); }
@@ -1094,15 +1115,16 @@ $('jNew').onclick = () => { resetWork(); jsay('ركبنا خامة جديدة.')
 $('jHome').onclick = () => { const tp = tipOf(S.c, S.tool); S.c = { ...centerOf(tp.X, Math.max(tp.Z, 30), S.tool), C: S.c.C }; S.c = { ...centerOf(Math.max(tp.X, 80), 30, S.tool), C: S.c.C }; jsay('السلاح بعيد عن القطعة دلوقتي.'); };
 document.querySelectorAll('[data-js]').forEach(b => b.onclick = () => { jSpd = +b.dataset.js; document.querySelectorAll('[data-js]').forEach(x => x.classList.toggle('on', x === b)); });
 function jStep(ax, dir) {
+ if (jAlarm) return false;
  const tp = tipOf(S.c, S.tool); const step = jSpd * (ax === 'X' ? 2 : 1); const n = { X: tp.X, Z: tp.Z }; n[ax] += dir * step;
  if (n.X < -2 || n.X > 260 || n.Z > 260 || n.Z < -90) { jsay('دي آخر حركة المحور (OVER TRAVEL).', true); return false; }
- if (n.Z < -55 && n.X / 2 < 90) { jsay('وقف! السلاح كده هيخبط في الظرف.', true); return false; }
+ if (n.Z < -55 && n.X / 2 < 90) { S.c = { ...centerOf(n.X, n.Z + 1.5, S.tool), C: S.c.C }; jCrash('تصادم: السلاح لمس الظرف. الحركة اتوقفت. راجع مكان السلاح قبل أي حركة.'); return false; }
  const d = inMat(n.X, n.Z);
  if (S.tool === 3) { if (d > 0.02 && !(Math.abs(n.X) < 1e-6 || ax === 'Z')) { jsay('البنطة بتدخل في Z بس (لقدّام)، مش بالجنب.', true); return false; }
-  if (d > 0.02) { if (jRpm) { jsay('البنطة الدوارة بتشتغل والظرف واقف (M05).', true); return false; } S.live = true; S.c = { ...centerOf(n.X, n.Z, 3), C: S.c.C }; drillAt(n); if (Math.random() < .5) emitChips(liveTipWorld(), 2, 'drill'); return true; }
+  if (d > 0.02) { if (jRpm) { jCrash('تصادم: البنطة الدوارة لمست القطعة والظرف بيلف. وقّف الظرف (M05) قبل التخريم بالسلاح الدوار.'); return false; } S.live = true; S.c = { ...centerOf(n.X, n.Z, 3), C: S.c.C }; drillAt(n); if (Math.random() < .5) emitChips(liveTipWorld(), 2, 'drill'); return true; }
   S.live = false; }
- else if (d > 0.02) { if (S.rpmV < 50) { jsay('الظرف واقف! السلاح مش هيدخل في الخامة. شغّل M03 الأول.', true); return false; }
-  if (d > 3) { jsay('ده عمق كبير أوي مرة واحدة. خد طبقة أخف.', true); return false; }
+ else if (d > 0.02) { if (S.rpmV < 50) { S.c = { ...centerOf(n.X, n.Z, S.tool), C: S.c.C }; jCrash('تصادم: السلاح لمس الخامة والظرف واقف. شغّل الظرف (M03) قبل القطع.'); return false; }
+  if (d > 3) { jCrash('حمل زيادة على السلاح: عمق القطع كبير. خد طبقات أخف.'); return false; }
   const sub = Math.max(1, Math.ceil(step / 0.1)); let did = false; for (let k = 1; k <= sub; k++) { const q = { X: tp.X + (n.X - tp.X) * k / sub, Z: tp.Z + (n.Z - tp.Z) * k / sub }; did = cutAt(q, S.tool) || did; }
   if (did && Math.random() < .6) emitChips(liveTipWorld(), 2, 'od'); if (S.tool === 4 && n.X < 0.4) partOff(); }
  S.c = { ...centerOf(n.X, n.Z, S.tool), C: S.c.C }; return true;
@@ -1113,6 +1135,7 @@ document.querySelectorAll('[data-j]').forEach(b => {
  ['pointerup', 'pointerleave', 'pointercancel'].forEach(k => b.addEventListener(k, stop));
 });
 (function jLoop(now) { const dt = Math.min(0.05, (now - jLast) / 1000); jLast = now;
+ if (jShake > 0) { jShake -= dt; camera.position.x += (Math.random() - .5) * jShake * 14; camera.position.y += (Math.random() - .5) * jShake * 14; }
  if (jogOn) { S.rpmV += (jRpm - S.rpmV) * Math.min(1, dt * 3); if (!S.cmode && (S.spinDir || 0) < 0) S.ang -= 2 * Math.min(5, S.rpmV / 60 * 0.18) * Math.PI * 2 * dt; }
  requestAnimationFrame(jLoop); })(performance.now());
 
